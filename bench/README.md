@@ -37,7 +37,7 @@ single-stage configs in `configs/ablation/` (noise-only, fft-only,
 camera/JPEG-only, full-minus-noise) and the full `standard` preset over a
 subject directory, and writes mean AI-probability and flip counts per cue over
 the baseline-flagged subset. This is how
-`results/open-organika-sdxl-detector-20261222/mechanism.json` was produced; the
+`results/open-organika-sdxl-detector-20261223/mechanism.json` was produced; the
 20 subjects it used ship in `data/subjects/` (see its `MANIFEST.md`).
 
 ```bash
@@ -56,6 +56,49 @@ variant as PNG, while `run_bench` and `eval.run_eval` end on a JPEG save. Its
 `full_no_noise` cue and a `run_bench --no-noise` run at `standard` use the same
 pipeline settings, so read them as two pipelines that differ in the final
 encode, not as two measurements of one thing.
+
+## Regenerate the full dated result set
+
+`bench/reproduce.py` drives the whole open-detector set in one pass (both
+detectors × {light, standard, aggressive} × {noise-on 7-σ sweep, noise-off},
+controls, and the per-cue ablation) into fresh `results/*-<date>/` directories,
+using the repo's fixed `sebp` pipeline:
+
+```bash
+PYTHONPATH=. python -m bench.reproduce --date 20261223 --stage all
+```
+
+The per-run `results.csv` + `README.md`, before/after cards + contact sheets, the
+authoritative detector × preset × noise table, the LPIPS/SSIM quality pass, and the
+double-laundering secondary set are produced by:
+
+```bash
+python -m bench.run_readme results/<run-dir> <date>     # results.csv + README.md
+python -m eval.make_cards  results/<run-dir>            # cards/ + contact_sheet.png
+python -m bench.summarize  --date 20261223             # results/_summary_table_<date>.json
+python -m eval.quality_pass --date 20261223            # results/quality-<date>/quality.json
+python -m bench.secondary   --date 20261223            # double-laundering of data/secondary/
+```
+
+## Hardening retrain (break and recover)
+
+`bench/retrain.py` runs the break-and-recover on the primary detector: it freezes
+the SDXL ViT backbone, extracts CLS features, and trains a fresh linear head on the
+clean corpus plus laundered (standard-preset) copies, then reports clean and
+post-laundering accuracy / fake-recall / real-FPR for the original vs the hardened
+head. The corpus (80 train + 20 test per class, real = `cats_vs_dogs`, fake =
+`diffusiondb`) ships in `data/corpus/` (see its `MANIFEST.md`).
+
+```bash
+PYTHONPATH=. python -m bench.retrain \
+    --corpus data/corpus \
+    --out results/open-organika-sdxl-detector-20261223/harden_results.json
+```
+
+The three limits travel with the recovery number: it hardens against the *training*
+preset only (`standard`); it raises the photo false-positive rate (see
+`laundered_real_fpr`); and the real class is `cats_vs_dogs` only, not a broad
+natural-photo distribution.
 
 ## Plug in your own detector
 

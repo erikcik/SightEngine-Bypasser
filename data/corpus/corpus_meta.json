@@ -1,0 +1,8 @@
+{
+  "real_src": "microsoft/cats_vs_dogs",
+  "fake_src": "poloclub/diffusiondb part-000001 (names[40:])",
+  "real_train": 80,
+  "real_test": 20,
+  "fake_train": 80,
+  "fake_test": 20
+}

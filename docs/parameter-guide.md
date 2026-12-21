@@ -20,22 +20,23 @@ strengths". Their defining values:
 | camera.jpeg_qmin/max | 88/96   | 70/88    | 43/75      |
 | camera.chroma        | 0.5     | 1.0      | 1.2        |
 
-On the SDXL detector it is the preset level, not `noise_sigma`, that sets the
-collapse: `light` flips 3/11 baseline-flagged subjects with or without noise,
-`standard` 11/11 (10/11 with noise off), `aggressive` 11/11 either way
-(2026-12-22; see the README Results section). The same presets barely move the
-CLIP-semantic UniversalFakeDetect (at most 2/9), so these levels are not
-transferable across detector families.
+On the SDXL detector it is `noise_sigma`, not the camera/FFT/JPEG preset level,
+that sets the result: `light` (σ=0.008) flips 0/11 baseline-flagged subjects,
+`standard` (σ=0.02) 7/11 (3/11 with noise off), `aggressive` (σ=0.05) 8/11 (0/11
+with noise off) (2026-12-23, post the FFT brightness fix; see the README Results
+section). The same presets move the CLIP-semantic UniversalFakeDetect 2-4/9 through
+a different cue (camera/JPEG), so these levels are not transferable across
+detectors.
 
 ## Swept variable
 
 - **`noise_sigma`** - standard deviation of additive Gaussian noise as a
   fraction of 255 (so 0.02 ~= 5 gray levels). This is the axis `bench/` sweeps.
-  Override it directly with `--noise-sigma` on either CLI. It is the swept
-  variable, not the one that carries the effect: in the 2026-12-22 sweep,
-  switching the noise stage off (`bench.run_bench --no-noise`) changed the flip
-  count by at most one at any preset, and the `standard` preset with noise off
-  still flipped 10/11 on the SDXL detector.
+  Override it directly with `--noise-sigma` on either CLI. For the SDXL detector it
+  is the variable that carries the effect: in the 2026-12-23 sweep, switching the
+  noise stage off (`bench.run_bench --no-noise`) dropped the `standard` flip count
+  from 7/11 to 3/11 and `aggressive` from 8/11 to 0/11 (UFD, carried by camera/JPEG,
+  barely changed).
 
 ## Group A - spectral / statistical disruption
 
@@ -49,10 +50,10 @@ Off in all shipped presets.
   `references.fft_ref` image), or `model` (a 1/f-style analytic spectrum).
 - `alpha` - slope of the analytic spectrum in `model` mode.
 - `cutoff` - frequency cutoff (0..1); lower keeps only low frequencies.
-- `strength` - blend ratio for the spectral reshaping (0 = off, 1 = full). FFT
-  reshaping alone was the strongest single cue on the SDXL detector in the
-  2026-12-22 ablation (5/11 flipped, mean p(AI) 0.98 -> 0.46), but did nothing
-  alone on UniversalFakeDetect (0/9).
+- `strength` - blend ratio for the spectral reshaping (0 = off, 1 = full). After
+  the brightness fix, FFT reshaping alone is near-inert on the SDXL detector in the
+  2026-12-23 ablation (1/11 flipped, mean p(AI) 0.98 -> 0.94) and does nothing alone
+  on UniversalFakeDetect (0/9); the pre-fix 5/11 was an over-exposure artifact.
 - `randomness` - stochastic variation injected into the spectrum.
 - `phase_perturb` - random phase perturbation in radians.
 - `radial_smooth` - bins for radial spectrum smoothing.
@@ -83,7 +84,8 @@ Off by default (slow, and optional dependency).
 ### Noise (`stages.noise`)
 - `enabled` - toggles the Gaussian noise stage, which uses `noise_sigma`. Alone,
   this stage flipped 5/11 on the SDXL detector (mean p(AI) 0.98 -> 0.55) and 3/9
-  on UniversalFakeDetect: a partial cue, not the driver of the collapse.
+  on UniversalFakeDetect: for the SDXL detector it is the **driver** of the effect
+  (FFT alone flips only 1/11, and with noise off the full preset flips just 3/11).
 
 ### Spatial perturbation (`stages.perturb`)
 - `magnitude` - per-pixel jitter as a fraction of range.

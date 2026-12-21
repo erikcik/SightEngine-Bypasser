@@ -1,0 +1,12 @@
+{
+  "organika-sdxl-detector": {
+    "n": 8,
+    "flagged_at_baseline": 0,
+    "mean_p_baseline": 0.0514
+  },
+  "universalfakedetect-clip-vitl14": {
+    "n": 8,
+    "flagged_at_baseline": 0,
+    "mean_p_baseline": 0.0272
+  }
+}

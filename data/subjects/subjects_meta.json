@@ -1,0 +1,191 @@
+{
+  "dataset": "poloclub/diffusiondb",
+  "unit": "images/part-000001.zip",
+  "subset": "2m part 1",
+  "license": "CC0-1.0",
+  "content": "Stable Diffusion generations (photorealistic, varied prompts)",
+  "n": 20,
+  "selection": "first N distinct PNGs with min side >=224",
+  "subjects": [
+    {
+      "file": "subj_00.png",
+      "src_in_zip": "000b7b74-0a22-4d0c-b717-e240fdc5d555.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "55a2fc48c23e30c9d5f2ffb9c7bb7d1478d651c00b24e078ffd1b5c22e31b5f0"
+    },
+    {
+      "file": "subj_01.png",
+      "src_in_zip": "007d6097-ed1b-4183-af99-f7dff5eae967.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "8d7ffc626781bf3766529846b3a294c8449c8cebcb1001b7944169832038afbf"
+    },
+    {
+      "file": "subj_02.png",
+      "src_in_zip": "008a493e-9801-4ffc-a2ec-823256a32aa4.png",
+      "size": [
+        512,
+        768
+      ],
+      "sha256": "b5e51f7c764fe5fb6065a1ac5c45bc1e9c5feb7e3bfb630fdb92e79a61aa8fa0"
+    },
+    {
+      "file": "subj_03.png",
+      "src_in_zip": "00d83a64-a624-4ef2-a9b0-2666cde02218.png",
+      "size": [
+        512,
+        768
+      ],
+      "sha256": "63a09b7f008ec6c3fbc46bf5054bf92dfe693d46a952854edc1c35e1dea52615"
+    },
+    {
+      "file": "subj_04.png",
+      "src_in_zip": "011d634d-51dc-4dc1-a139-ec9f54e907a0.png",
+      "size": [
+        512,
+        896
+      ],
+      "sha256": "b676a41673b3f4386daefdc689503889207471837bca6a9d2addb320135bb52f"
+    },
+    {
+      "file": "subj_05.png",
+      "src_in_zip": "01419f71-766d-4d50-9e63-e880d0d1961e.png",
+      "size": [
+        640,
+        512
+      ],
+      "sha256": "33aa2e8b27f3a00e584682775d2950ca92f771a386a306f0a732cb18c03ddb05"
+    },
+    {
+      "file": "subj_06.png",
+      "src_in_zip": "0181d6f8-f366-448d-b0fd-8d0a8b45cea9.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "224139496f20c2afc4025bb257c2b199e2e4660e9ddc431deb49b51c5261fc51"
+    },
+    {
+      "file": "subj_07.png",
+      "src_in_zip": "0191d8b3-42e7-451a-a775-23fa86522749.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "6ec353c63b6a943569b06702293cd6ce8c6a6753d2e5d8a3a5402723fd52758e"
+    },
+    {
+      "file": "subj_08.png",
+      "src_in_zip": "01dc3a19-3c5d-4168-99ec-2ceaab99948c.png",
+      "size": [
+        832,
+        832
+      ],
+      "sha256": "30cd66f0a5370ec65197b36a8a310f0100122179a1e6241c982c970baace343f"
+    },
+    {
+      "file": "subj_09.png",
+      "src_in_zip": "020afbd7-e778-4097-a1be-aae3fa0c69ce.png",
+      "size": [
+        512,
+        896
+      ],
+      "sha256": "3604900d41bc347a665b8e9364fe9a795b4727e2eef3e59c4c394450e7fc92ca"
+    },
+    {
+      "file": "subj_10.png",
+      "src_in_zip": "021174e3-0a21-473b-9aa7-d2c97f17c0a7.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "627a4e3125e4e85ec28891a8851d83e11c712da3ae5efa89c098647a1f101552"
+    },
+    {
+      "file": "subj_11.png",
+      "src_in_zip": "026fc981-49d6-4cfd-9b11-619ca8bc15c3.png",
+      "size": [
+        512,
+        1024
+      ],
+      "sha256": "8e590a97b32f6268139ab04546a83b4617c57561f910ff2d8c11466c4ae7c77a"
+    },
+    {
+      "file": "subj_12.png",
+      "src_in_zip": "0288dcc4-b749-4399-b7c7-c30287bc61ac.png",
+      "size": [
+        768,
+        512
+      ],
+      "sha256": "a5691a25b3d2c9fa9fd0700466223839a52475047dffcefabd17fbe33aebb076"
+    },
+    {
+      "file": "subj_13.png",
+      "src_in_zip": "02c8b9f1-0bc1-45ff-a6e1-852e4c346daf.png",
+      "size": [
+        512,
+        576
+      ],
+      "sha256": "a9a8e44f827cc36b2d8ceab84258e4da96e6513cf8142dda31512b73ff649beb"
+    },
+    {
+      "file": "subj_14.png",
+      "src_in_zip": "036d4c93-5052-4e93-93eb-6c1ba7f93dbd.png",
+      "size": [
+        768,
+        512
+      ],
+      "sha256": "61e44dce6441882feabc00aed3673f841151ffd6bded10c62652e8ce6d639a1f"
+    },
+    {
+      "file": "subj_15.png",
+      "src_in_zip": "03f7daaa-2c20-41b0-9762-68b12e5be62d.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "2be9aaf036e7030b8f48e6d9afe37a5abca5aa914a9a762589746e6601ca0c11"
+    },
+    {
+      "file": "subj_16.png",
+      "src_in_zip": "04305dd9-2607-4bd2-99d6-58a989fced80.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "a57a745e33b07749df274d07ca51ef2657f89d6146353dbc5787bc92d607b7ed"
+    },
+    {
+      "file": "subj_17.png",
+      "src_in_zip": "04521fa6-4086-4efc-898b-f3e3165f0cf5.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "6f85b98cff6ae6dd3102150c705208dbcdcfed83550dc8dd98e06b0f166cbd93"
+    },
+    {
+      "file": "subj_18.png",
+      "src_in_zip": "04f48a9f-5c84-4e8a-9b32-9c1ccf2e78da.png",
+      "size": [
+        768,
+        512
+      ],
+      "sha256": "860b5dafa8daab32fe3f479596912cad14000d45148f74167c4d34d2b070d4d5"
+    },
+    {
+      "file": "subj_19.png",
+      "src_in_zip": "05322862-1d9e-4ab0-878e-4f61dc8cd78e.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "72ce2948ae118dd939119d2edb919535bc7aeea44d047fec89b864658939fc39"
+    }
+  ]
+}

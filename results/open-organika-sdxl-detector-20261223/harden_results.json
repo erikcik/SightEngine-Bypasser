@@ -1,0 +1,29 @@
+{
+  "detector": "Organika/sdxl-detector",
+  "corpus": "data/corpus",
+  "n_train_incl_aug": 320,
+  "n_test_each": 40,
+  "original_head": {
+    "clean_overall_acc": 0.75,
+    "laundered_overall_acc": 0.675,
+    "clean_fake_recall": 0.6,
+    "laundered_fake_recall": 0.35,
+    "clean_real_fpr": 0.1,
+    "laundered_real_fpr": 0.0
+  },
+  "hardened_head": {
+    "clean_overall_acc": 0.975,
+    "laundered_overall_acc": 0.9,
+    "clean_fake_recall": 0.95,
+    "laundered_fake_recall": 0.95,
+    "clean_real_fpr": 0.0,
+    "laundered_real_fpr": 0.15
+  },
+  "augmentation": "sebp standard preset",
+  "note": "frozen SDXL ViT backbone; linear head on CLS features",
+  "limits": [
+    "hardens against the training preset only (standard); other presets untested",
+    "hardened head raises the photo false-positive rate (see clean_real_fpr)",
+    "real class is cats_vs_dogs only, not a broad natural-photo distribution"
+  ]
+}

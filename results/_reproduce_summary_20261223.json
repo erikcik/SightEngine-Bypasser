@@ -1,0 +1,86 @@
+{
+  "organika-sdxl-detector/light/on": {
+    "n_eligible": 11,
+    "flips": 3,
+    "rep_sigma": "0.02",
+    "mean_p_before": 0.9797,
+    "mean_p_after": 0.7871
+  },
+  "organika-sdxl-detector/light/off": {
+    "n_eligible": 11,
+    "flips": 0,
+    "rep_sigma": "0.0",
+    "mean_p_before": 0.9797,
+    "mean_p_after": 0.9947
+  },
+  "organika-sdxl-detector/standard/on": {
+    "n_eligible": 11,
+    "flips": 7,
+    "rep_sigma": "0.02",
+    "mean_p_before": 0.9797,
+    "mean_p_after": 0.4389
+  },
+  "organika-sdxl-detector/standard/off": {
+    "n_eligible": 11,
+    "flips": 3,
+    "rep_sigma": "0.0",
+    "mean_p_before": 0.9797,
+    "mean_p_after": 0.7099
+  },
+  "organika-sdxl-detector/aggressive/on": {
+    "n_eligible": 11,
+    "flips": 4,
+    "rep_sigma": "0.02",
+    "mean_p_before": 0.9797,
+    "mean_p_after": 0.6584
+  },
+  "organika-sdxl-detector/aggressive/off": {
+    "n_eligible": 11,
+    "flips": 0,
+    "rep_sigma": "0.0",
+    "mean_p_before": 0.9797,
+    "mean_p_after": 0.9354
+  },
+  "universalfakedetect/light/on": {
+    "n_eligible": 9,
+    "flips": 3,
+    "rep_sigma": "0.02",
+    "mean_p_before": 0.9168,
+    "mean_p_after": 0.6581
+  },
+  "universalfakedetect/light/off": {
+    "n_eligible": 9,
+    "flips": 3,
+    "rep_sigma": "0.0",
+    "mean_p_before": 0.9168,
+    "mean_p_after": 0.6706
+  },
+  "universalfakedetect/standard/on": {
+    "n_eligible": 9,
+    "flips": 4,
+    "rep_sigma": "0.02",
+    "mean_p_before": 0.9168,
+    "mean_p_after": 0.6139
+  },
+  "universalfakedetect/standard/off": {
+    "n_eligible": 9,
+    "flips": 3,
+    "rep_sigma": "0.0",
+    "mean_p_before": 0.9168,
+    "mean_p_after": 0.6218
+  },
+  "universalfakedetect/aggressive/on": {
+    "n_eligible": 9,
+    "flips": 4,
+    "rep_sigma": "0.02",
+    "mean_p_before": 0.9168,
+    "mean_p_after": 0.6511
+  },
+  "universalfakedetect/aggressive/off": {
+    "n_eligible": 9,
+    "flips": 3,
+    "rep_sigma": "0.0",
+    "mean_p_before": 0.9168,
+    "mean_p_after": 0.6579
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "n_subjects": 20,
+  "cues": {
+    "organika-sdxl-detector": {
+      "baseline": {
+        "mean_p_all": 0.5536,
+        "mean_p_eligible": 0.9797,
+        "flips_of_eligible": 0,
+        "n_eligible": 11
+      },
+      "noise_only": {
+        "mean_p_all": 0.3025,
+        "mean_p_eligible": 0.5497,
+        "flips_of_eligible": 5,
+        "n_eligible": 11
+      },
+      "fft_only": {
+        "mean_p_all": 0.7489,
+        "mean_p_eligible": 0.943,
+        "flips_of_eligible": 1,
+        "n_eligible": 11
+      },
+      "camera_only": {
+        "mean_p_all": 0.4419,
+        "mean_p_eligible": 0.797,
+        "flips_of_eligible": 2,
+        "n_eligible": 11
+      },
+      "full_no_noise": {
+        "mean_p_all": 0.517,
+        "mean_p_eligible": 0.8066,
+        "flips_of_eligible": 2,
+        "n_eligible": 11
+      },
+      "standard": {
+        "mean_p_all": 0.2903,
+        "mean_p_eligible": 0.5266,
+        "flips_of_eligible": 5,
+        "n_eligible": 11
+      }
+    },
+    "universalfakedetect": {
+      "baseline": {
+        "mean_p_all": 0.4476,
+        "mean_p_eligible": 0.9168,
+        "flips_of_eligible": 0,
+        "n_eligible": 9
+      },
+      "noise_only": {
+        "mean_p_all": 0.3885,
+        "mean_p_eligible": 0.7308,
+        "flips_of_eligible": 3,
+        "n_eligible": 9
+      },
+      "fft_only": {
+        "mean_p_all": 0.7433,
+        "mean_p_eligible": 0.9397,
+        "flips_of_eligible": 0,
+        "n_eligible": 9
+      },
+      "camera_only": {
+        "mean_p_all": 0.2572,
+        "mean_p_eligible": 0.5405,
+        "flips_of_eligible": 5,
+        "n_eligible": 9
+      },
+      "full_no_noise": {
+        "mean_p_all": 0.4256,
+        "mean_p_eligible": 0.6086,
+        "flips_of_eligible": 4,
+        "n_eligible": 9
+      },
+      "standard": {
+        "mean_p_all": 0.3541,
+        "mean_p_eligible": 0.5158,
+        "flips_of_eligible": 5,
+        "n_eligible": 9
+      }
+    }
+  },
+  "baseline_flagged": {
+    "organika-sdxl-detector": {
+      "n_flagged": 11,
+      "n_total": 20,
+      "mean_p": 0.5536
+    },
+    "universalfakedetect": {
+      "n_flagged": 9,
+      "n_total": 20,
+      "mean_p": 0.4476
+    }
+  },
+  "meta": {
+    "created": "2026-12-22T01:49:24",
+    "sebp_version": "0.1.0",
+    "detectors": [
+      "sdxl-detector",
+      "ufd"
+    ],
+    "subjects_dir": "/Users/eraybaba/Developer/SightEngine-Bypasser/data/subjects",
+    "seed": 1,
+    "threshold": 0.5,
+    "save_format": "png"
+  }
+}

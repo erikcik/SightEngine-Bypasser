@@ -13,14 +13,17 @@ It is a dated snapshot of one detector's pixel classifier. It is **not**:
 - a property of the images themselves,
 - stable over time (vendors update models; scores drift),
 - transferable to other detectors without re-measuring - and, on the evidence,
-  not transferable across detector families at all: the `standard` preset that
-  flips 11/11 on the SDXL classifier flips 1/9 on the CLIP-semantic
-  UniversalFakeDetect.
+  not transferable across detectors at all: the `standard` preset that flips
+  7/11 on the SDXL classifier (via Gaussian noise) flips 4/9 on the CLIP-semantic
+  UniversalFakeDetect (via camera/JPEG) - different magnitude, different cue.
 
 The published measurements carry further limits of their own:
 
-- **Single date.** Every number was taken on 2026-12-22. Nothing here shows
-  how they move as models are retrained.
+- **Two dates, one fix.** The open-detector numbers were re-measured 2026-12-23
+  after an FFT brightness fix (commit `0a9f83f`) that removed an over-exposure
+  artifact; the pre-fix 2026-12-22 set is kept for comparison, and the vendor
+  snapshot is the pre-fix one. Nothing here shows how the numbers move as models
+  are retrained.
 - **Two open detectors.** The per-cue findings rest on `Organika/sdxl-detector`
   and UniversalFakeDetect (CLIP:ViT-L/14) only, on 20 subjects, with flips
   counted over each detector's baseline-flagged subset (11 and 9).
@@ -31,26 +34,29 @@ The published measurements carry further limits of their own:
 - **Unreliable primary detector.** On 3 real public-domain photos the SDXL
   detector calls two "AI" (p 0.999 and 0.895); UniversalFakeDetect calls none.
   Its baseline flags and its flips both carry that unreliability.
-- **Four-image vendor snapshot.** The SightEngine numbers come from the public
-  web demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 4
-  subjects, 0/4 flipped, and no real-photo or re-encode controls. The
-  panel-to-API field mapping and the model version are unverified. It is one
-  dated data point, not a measurement of the vendor's model.
+- **Four-image vendor snapshot, pre-fix.** The SightEngine numbers come from the
+  public web demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 4
+  subjects, 0/4 flipped, and no real-photo or re-encode controls. It was taken
+  2026-12-22 and **predates the FFT fix** (the "after" images used the over-exposed
+  pipeline and are JPEGs with fabricated EXIF vs pristine-PNG befores), so it is not
+  comparable to the post-fix open numbers. The panel-to-API field mapping and the
+  model version are unverified. It is one dated data point, not a measurement of the
+  vendor's model.
 
 ## What the pipeline can affect
 
 It operates on pixels, so it can affect detectors that read pixels: frequency
 fingerprints, texture statistics, learned CNN features, noise-floor cues. The
 project's original hypothesis - moderate Gaussian noise plus a JPEG round-trip
-degrades frequency-fingerprint detectors - is not what the 2026-12-22
-measurements show (see [how-it-works.md](how-it-works.md)). Gaussian noise is a
-partial cue (in the preset matrix, switching it off costs at most one flip);
-camera/JPEG alone is the
-weakest cue on the SDXL detector; FFT reshaping and the combination of stages
-carry the collapse; and the cues are non-additive (on UniversalFakeDetect,
-camera/JPEG alone flips 5/9 and adding FFT returns it to 0/9). Which cues move a
-detector, and whether it moves at all, depends on its family. `bench/` is how
-you check that for a given detector and preset.
+degrades frequency-fingerprint detectors - is not what the 2026-12-23
+measurements show (see [how-it-works.md](how-it-works.md)), and neither was the
+2026-12-22 "spectral reshaping dominates" reading (a brightness-bug artifact). For
+the SDXL detector **Gaussian noise is the driver** (noise-only 5/11; with noise off
+the full preset flips only 3/11), FFT reshaping alone is near-inert (1/11), and
+camera/JPEG alone is the weakest cue (2/11). For UniversalFakeDetect the strongest
+cue is **camera/JPEG** (5/9) and FFT does nothing (0/9). Which cue moves a detector,
+and whether it moves at all, depends on the detector. `bench/` is how you check that
+for a given detector and preset.
 
 ## What the pipeline cannot affect
 

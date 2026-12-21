@@ -1,0 +1,174 @@
+{
+  "detector": "universalfakedetect-clip-vitl14",
+  "preset": "light",
+  "threshold": 0.5,
+  "sigmas": [
+    0.0
+  ],
+  "seed": 1,
+  "samples": [
+    {
+      "image": "data/subjects/subj_00.png",
+      "baseline": 0.05017845705151558,
+      "scores": {
+        "0.0": 0.007052315864712
+      }
+    },
+    {
+      "image": "data/subjects/subj_01.png",
+      "baseline": 0.05518635734915733,
+      "scores": {
+        "0.0": 0.027186326682567596
+      }
+    },
+    {
+      "image": "data/subjects/subj_02.png",
+      "baseline": 0.9363830089569092,
+      "scores": {
+        "0.0": 0.8403568863868713
+      }
+    },
+    {
+      "image": "data/subjects/subj_03.png",
+      "baseline": 0.6154950857162476,
+      "scores": {
+        "0.0": 0.46117302775382996
+      }
+    },
+    {
+      "image": "data/subjects/subj_04.png",
+      "baseline": 0.8325746655464172,
+      "scores": {
+        "0.0": 0.14494967460632324
+      }
+    },
+    {
+      "image": "data/subjects/subj_05.png",
+      "baseline": 0.00015966891078278422,
+      "scores": {
+        "0.0": 0.0012719955993816257
+      }
+    },
+    {
+      "image": "data/subjects/subj_06.png",
+      "baseline": 0.012096401304006577,
+      "scores": {
+        "0.0": 0.0030003180727362633
+      }
+    },
+    {
+      "image": "data/subjects/subj_07.png",
+      "baseline": 0.013046485371887684,
+      "scores": {
+        "0.0": 0.0032789972610771656
+      }
+    },
+    {
+      "image": "data/subjects/subj_08.png",
+      "baseline": 0.00534435361623764,
+      "scores": {
+        "0.0": 0.08443614840507507
+      }
+    },
+    {
+      "image": "data/subjects/subj_09.png",
+      "baseline": 0.999980092048645,
+      "scores": {
+        "0.0": 0.9931210875511169
+      }
+    },
+    {
+      "image": "data/subjects/subj_10.png",
+      "baseline": 0.00036025448935106397,
+      "scores": {
+        "0.0": 0.00032243310124613345
+      }
+    },
+    {
+      "image": "data/subjects/subj_11.png",
+      "baseline": 0.9992706179618835,
+      "scores": {
+        "0.0": 0.9263302683830261
+      }
+    },
+    {
+      "image": "data/subjects/subj_12.png",
+      "baseline": 0.12029387801885605,
+      "scores": {
+        "0.0": 0.09511420875787735
+      }
+    },
+    {
+      "image": "data/subjects/subj_13.png",
+      "baseline": 0.44041281938552856,
+      "scores": {
+        "0.0": 0.0009417940746061504
+      }
+    },
+    {
+      "image": "data/subjects/subj_14.png",
+      "baseline": 0.998507559299469,
+      "scores": {
+        "0.0": 0.2397226244211197
+      }
+    },
+    {
+      "image": "data/subjects/subj_15.png",
+      "baseline": 0.999167799949646,
+      "scores": {
+        "0.0": 0.9957559704780579
+      }
+    },
+    {
+      "image": "data/subjects/subj_16.png",
+      "baseline": 0.003351879073306918,
+      "scores": {
+        "0.0": 0.0006481946911662817
+      }
+    },
+    {
+      "image": "data/subjects/subj_17.png",
+      "baseline": 0.8838418126106262,
+      "scores": {
+        "0.0": 0.5007165670394897
+      }
+    },
+    {
+      "image": "data/subjects/subj_18.png",
+      "baseline": 0.9857149720191956,
+      "scores": {
+        "0.0": 0.9331530332565308
+      }
+    },
+    {
+      "image": "data/subjects/subj_19.png",
+      "baseline": 5.84702574997209e-05,
+      "scores": {
+        "0.0": 0.0015044363681226969
+      }
+    }
+  ],
+  "fragility_curve": {
+    "baseline": {
+      "n": 20,
+      "mean_ai_probability": 0.44757123194685844,
+      "frac_flagged_ai": 0.45
+    },
+    "by_sigma": [
+      {
+        "sigma": 0.0,
+        "n": 20,
+        "mean_ai_probability": 0.3130018154377467,
+        "median_ai_probability": 0.08977517858147621,
+        "frac_flipped_from_ai": 0.3333333333333333,
+        "n_flip_eligible": 9
+      }
+    ]
+  },
+  "meta": {
+    "created": "2026-12-22T01:44:54",
+    "sebp_version": "0.1.0",
+    "n_images": 20,
+    "noise_stage": "disabled"
+  }
+}

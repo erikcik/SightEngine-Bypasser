@@ -1,0 +1,35 @@
+{
+  "control_real_astronaut": {
+    "source": "scikit-image.data",
+    "item": "astronaut",
+    "size": [
+      512,
+      512
+    ],
+    "label": "real",
+    "provenance": "NASA photograph of astronaut Eileen Collins (public domain)",
+    "path": "/Users/eraybaba/Developer/SightEngine-Bypasser/data/controls/control_real_astronaut.png"
+  },
+  "control_real_coffee": {
+    "source": "scikit-image.data",
+    "item": "coffee",
+    "size": [
+      600,
+      400
+    ],
+    "label": "real",
+    "provenance": "photograph of a cup of coffee (scikit-image sample, CC0-like)",
+    "path": "/Users/eraybaba/Developer/SightEngine-Bypasser/data/controls/control_real_coffee.png"
+  },
+  "control_real_chelsea": {
+    "source": "scikit-image.data",
+    "item": "chelsea",
+    "size": [
+      451,
+      300
+    ],
+    "label": "real",
+    "provenance": "photograph of a cat (scikit-image sample, CC-BY by the author)",
+    "path": "/Users/eraybaba/Developer/SightEngine-Bypasser/data/controls/control_real_chelsea.png"
+  }
+}

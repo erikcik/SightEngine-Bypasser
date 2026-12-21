@@ -25,44 +25,50 @@ benchmark, and its guidance is addressed to the people who build detectors.
   point, and harden against it. Start with [`DEFENSE.md`](DEFENSE.md).
 - **Forensic analysts** - understand what camera-like processing does to the
   cues a classifier reads, and why pixel forensics needs provenance beside it.
-- **The robustness community** - a reproducible per-cue ablation (on the
-  primary detector the spectral stage carries the collapse, noise is partial and
-  camera/JPEG is the weakest cue), with dated measurements per detector family.
+- **The robustness community** - a reproducible per-cue ablation (on the primary
+  detector **Gaussian noise is the dominant single cue** and FFT-only is
+  near-inert; the CLIP-semantic detector is carried by camera/JPEG instead), with
+  dated measurements per detector.
 
 ## How it works
 
 Generative models often leave cues a pixel-based detector keys on - a frequency
 fingerprint from the generator's upsampler, texture statistics, learned CNN
 features. This benchmark decomposes *which* of those cues actually carry a
-detector's verdict, per cue and per detector family, with a dated per-cue
-ablation (2026-12-22; see [Results](#results) and
-[`mechanism.json`](results/open-organika-sdxl-detector-20261222/mechanism.json)).
+detector's verdict, per cue and per detector, with a dated per-cue
+ablation (2026-12-23; see [Results](#results) and
+[`mechanism.json`](results/open-organika-sdxl-detector-20261223/mechanism.json)).
 
-The lead finding is that **the cues are non-additive and do not sit on a single
-strength dial**: on the CLIP-semantic detector (UniversalFakeDetect) the
-camera/JPEG cue *alone* flips **5/9** of the baseline-flagged subjects, yet
-*adding* FFT spectral reshaping on top returns it to **0/9** - the two stages
-partly cancel. What the matrix shows for the primary `Organika/sdxl-detector`:
+The lead finding is that **the cues are non-additive, do not sit on a single
+strength dial, and differ by detector**. For the primary `Organika/sdxl-detector`:
 
-- **Spectral/FFT reshaping dominates; Gaussian noise is only partial.** FFT alone
-  flips 5/11 of the baseline-flagged subjects and noise alone also 5/11, but the
-  collapse is already there with the noise term *off*: the full `standard` preset
-  with the Gaussian stage disabled flips 10/11 (mean p(AI) 0.98 -> 0.11). Noise is
-  a contributor, not the driver.
-- **Camera + JPEG is the weakest single cue, not a "launderer".** Camera/JPEG
-  alone flips only 2/11 (mean p 0.80); it is the **combination** of stages that
-  collapses the detector (full-minus-noise ablation 9/11, PNG; full `standard`
-  11/11, mean p 0.002 on the JPEG-ending preset run - the ablation's PNG mean of
-  0.005 for the same settings is the save-format difference noted below).
-- **Fragility is detector-family-specific.** The same pipeline that collapses the
-  SDXL classifier (11/11) barely moves the CLIP-semantic detector (1/9). So the
-  preset ladder is a *design* problem - which cues, in which combination, against
-  which detector family - not one strength knob.
+- **Gaussian noise is the dominant single cue; FFT spectral reshaping alone is
+  near-inert.** Noise alone flips 5/11 of the baseline-flagged subjects (mean
+  p(AI) 0.98 -> 0.55); FFT alone only 1/11 (mean 0.94); camera/JPEG alone 2/11
+  (mean 0.80). With the Gaussian stage *off* the full `standard` preset flips only
+  3/11 (mean 0.98 -> 0.71) and the full-minus-noise ablation 2/11 - without noise
+  the pipeline barely moves the detector.
+- **The full `standard` preset dents, it does not collapse: 7/11 (mean 0.98 ->
+  0.44).** `aggressive` (more noise) reaches 8/11, `light` (less) 0/11, so the flip
+  count tracks the noise sigma - the signature of a noise-driven, not a
+  spectral-driven, effect.
+- **The CLIP-semantic detector is carried by a different cue and now moves more
+  than before.** On UniversalFakeDetect, camera/JPEG alone flips 5/9 (its strongest
+  single cue) while FFT alone flips 0/9; the full `standard` preset flips 4/9 (mean
+  0.92 -> 0.61). So fragility is **detector-specific**: SDXL is a noise problem,
+  UFD a camera/JPEG problem - not one strength knob.
 
-This **corrects** an earlier framing of the project (that moderate Gaussian noise
-degrades the fingerprint and a JPEG round-trip launders the residual): the
-measurement supports neither clause - noise is partial and camera/JPEG is the
-weakest cue. See [the correction below](#correction-to-the-hypothesis-above).
+This is a second correction to the project's framing. The original hypothesis
+(moderate Gaussian noise degrades the fingerprint, a JPEG round-trip launders the
+residual) was already wrong; the 2026-12-22 set then over-stated the spectral
+stage because a brightness bug in the FFT reconstruction over-exposed the outputs
+(mean luminance ~doubled, SSIM ~0.34), and that over-exposure - not the reshaping
+itself - was doing the work. The fix (commit `0a9f83f`) keeps the DC term and
+re-matches each channel's mean and contrast, so the outputs look like long
+exposures instead of white blobs (SSIM ~0.34 -> ~0.66). The honest trade: the
+effect is **weaker** but the images are **photographic**, and with the exposure
+artifact gone **Gaussian noise, not FFT reshaping, carries the SDXL result.** See
+[the correction below](#correction-to-the-hypothesis-above).
 
 The pipeline (`sebp.process_image`) runs in three conceptual groups; the sweep in
 `bench/` quantifies the effect per detector.
@@ -75,15 +81,15 @@ The pipeline (`sebp.process_image`) runs in three conceptual groups; the sweep i
       - CLAHE, FFT spectral match + phase perturbation
       - GLCM / LBP texture normalization (with a real-photo reference)
       |
-  [B] controlled Gaussian sensor noise          <-- swept variable, but only a
-      - additive Gaussian noise at sigma              partial cue (not the driver)
-      - small randomized spatial perturbation
+  [B] controlled Gaussian sensor noise          <-- swept variable, and the
+      - additive Gaussian noise at sigma              DOMINANT cue for the SDXL
+      - small randomized spatial perturbation         classifier (see Results)
       |
   [C] physical-camera simulation
       - Bayer mosaic/demosaic, chromatic aberration, vignette
       - read/shot noise, hot pixels, banding, motion blur
-      - JPEG recompression cycle(s)              <-- weakest single cue, not a
-                                                     "launderer" (see Results)
+      - JPEG recompression cycle(s)              <-- weakest cue for SDXL, but the
+                                                     STRONGEST for UFD (see Results)
       |
   save with plausible (fabricated) camera EXIF
 ```
@@ -163,26 +169,28 @@ number was recorded; they are not "recommended attack strengths".
 
 ## Results
 
-Measured 2026-12-22 on 20 pristine Stable-Diffusion subjects
+Measured 2026-12-23 on 20 pristine Stable-Diffusion subjects
 (`poloclub/diffusiondb` part-000001, CC0; selected by the dataset's ground-truth
-AI label, sha256-listed per run). Two detectors, reported **per family, never
-pooled**. Full data:
-[`results/open-organika-sdxl-detector-20261222/`](results/open-organika-sdxl-detector-20261222/)
+AI label, sha256-listed per run), after the FFT brightness fix (commit `0a9f83f`;
+see [What the FFT fix changed](#what-the-fft-fix-changed)). Two detectors, reported
+**per detector, never pooled**. Full data:
+[`results/open-organika-sdxl-detector-20261223/`](results/open-organika-sdxl-detector-20261223/)
 (primary) and
-[`results/open-universalfakedetect-20261222/`](results/open-universalfakedetect-20261222/)
-(second arm). A small, keyless, dated SightEngine snapshot is in the "Vendor case
-note (dated)" subsection below - reported separately and never pooled with these.
+[`results/open-universalfakedetect-20261223/`](results/open-universalfakedetect-20261223/)
+(second arm). The pre-fix 2026-12-22 set is kept for comparison; a keyless, dated,
+**pre-fix** SightEngine snapshot is in the "Vendor case note (dated)" subsection
+below - reported separately and never pooled with these.
 
-**Headline (2026-12-22).** On 20 diffusiondb subjects - Stable-Diffusion-v1.4-era
+**Headline (2026-12-23).** On 20 diffusiondb subjects - Stable-Diffusion-v1.4-era
 generations scored by an SDXL-specialised detector, a train/test generator
 mismatch that is itself why only **11/20** (SDXL) and **9/20** (UFD) read "AI" at
-baseline - the `standard` preset collapses `Organika/sdxl-detector` from mean
-p(AI) **0.980 -> 0.002 (11/11 flipped)** while `UniversalFakeDetect` barely moves
-(**0.917 -> 0.895, 1/9**). (Means here and in the table below are over each
-detector's baseline-flagged subset; the all-20-subjects means are lower, e.g.
-0.001 / 0.873 at `standard`.) Fragility is detector-family-specific: the
-CLIP-semantic detector resists the same processing that destroys the SDXL
-classifier.
+baseline - the `standard` preset **dents** `Organika/sdxl-detector` from mean
+p(AI) **0.980 -> 0.439 (7/11 flipped)**, and now moves `UniversalFakeDetect` more
+than before (**0.917 -> 0.614, 4/9**). (Means here and in the table below are over
+each detector's baseline-flagged subset; the all-20-subjects means are lower, e.g.
+0.242 / 0.416 at `standard`.) Fragility is **detector-specific**, but not as a
+collapse-vs-resist split: both detectors move moderately, driven by *different*
+cues - SDXL by Gaussian noise, UFD by camera/JPEG.
 
 Full matrix, **detector x preset x noise-on/off**, over the baseline-flagged
 ("eligible") subset. "noise on" is the preset's own Gaussian sigma (light 0.008,
@@ -191,84 +199,109 @@ standard 0.02, aggressive 0.05); "noise off" disables the Gaussian stage entirel
 
 | detector | preset | noise | flipped | mean p(AI) before -> after |
 |---|---|---|---|---|
-| Organika/sdxl-detector | light | on | 3/11 | 0.980 -> 0.686 |
-| Organika/sdxl-detector | light | off | 3/11 | 0.980 -> 0.693 |
-| Organika/sdxl-detector | standard | on | **11/11** | 0.980 -> 0.002 |
-| Organika/sdxl-detector | standard | off | 10/11 | 0.980 -> 0.109 |
-| Organika/sdxl-detector | aggressive | on | **11/11** | 0.980 -> 0.021 |
-| Organika/sdxl-detector | aggressive | off | **11/11** | 0.980 -> 0.033 |
-| UniversalFakeDetect (CLIP:ViT-L/14) | light | on | 2/9 | 0.917 -> 0.723 |
-| UniversalFakeDetect (CLIP:ViT-L/14) | light | off | 2/9 | 0.917 -> 0.750 |
-| UniversalFakeDetect (CLIP:ViT-L/14) | standard | on | 1/9 | 0.917 -> 0.895 |
-| UniversalFakeDetect (CLIP:ViT-L/14) | standard | off | 1/9 | 0.917 -> 0.868 |
-| UniversalFakeDetect (CLIP:ViT-L/14) | aggressive | on | 1/9 | 0.917 -> 0.753 |
-| UniversalFakeDetect (CLIP:ViT-L/14) | aggressive | off | 0/9 | 0.917 -> 0.906 |
+| Organika/sdxl-detector | light | on | 0/11 | 0.980 -> 0.982 |
+| Organika/sdxl-detector | light | off | 0/11 | 0.980 -> 0.995 |
+| Organika/sdxl-detector | standard | on | **7/11** | 0.980 -> 0.439 |
+| Organika/sdxl-detector | standard | off | 3/11 | 0.980 -> 0.710 |
+| Organika/sdxl-detector | aggressive | on | **8/11** | 0.980 -> 0.251 |
+| Organika/sdxl-detector | aggressive | off | 0/11 | 0.980 -> 0.935 |
+| UniversalFakeDetect (CLIP:ViT-L/14) | light | on | 4/9 | 0.917 -> 0.628 |
+| UniversalFakeDetect (CLIP:ViT-L/14) | light | off | 3/9 | 0.917 -> 0.671 |
+| UniversalFakeDetect (CLIP:ViT-L/14) | standard | on | 4/9 | 0.917 -> 0.614 |
+| UniversalFakeDetect (CLIP:ViT-L/14) | standard | off | 3/9 | 0.917 -> 0.622 |
+| UniversalFakeDetect (CLIP:ViT-L/14) | aggressive | on | 2/9 | 0.917 -> 0.710 |
+| UniversalFakeDetect (CLIP:ViT-L/14) | aggressive | off | 3/9 | 0.917 -> 0.658 |
 
 *Flip counts are over the baseline-flagged subset only (SDXL n=11, UFD n=9) and
 are never pooled across detectors. Per-run data in each
-`results/open-*-<preset>[-nonoise]-20261222/results.json`; noise-off runs
+`results/open-*-<preset>[-nonoise]-20261223/results.json`; noise-off runs
 cross-check the σ=0 column of the noise-on sweeps. The per-cue `full_no_noise`
-row in `mechanism.json` (9/11) and the `standard` noise-off row here (10/11)
+row in `mechanism.json` (SDXL 2/11) and the `standard` noise-off row here (3/11)
 use the same pipeline settings and differ only in the final save format (the
 ablation writes PNG, these preset runs end on a JPEG save), so they are not two
 measurements of one thing.*
 
-**Noise on vs off - the crux.** Turning the Gaussian-noise term off changes almost
-nothing: the collapse is set by the *preset level* (camera/FFT/JPEG strength), not
-by the noise term. SDXL light flips 3/11 with or without noise; SDXL standard is
-10/11 (off) vs 11/11 (on) - the noise term's single largest marginal effect is
-**+1 flip**; UFD is within ±1 flip everywhere. Training a detector to be invariant
-to Gaussian noise alone would therefore miss the cue that actually carries the
-collapse (see [`DEFENSE.md`](DEFENSE.md)).
+**Noise on vs off - the crux (now the main driver).** With the exposure artifact
+gone, turning the Gaussian-noise term off changes the result a lot: the SDXL flips
+track the noise sigma, not the preset's camera/FFT/JPEG strength. SDXL `standard`
+is **3/11 (off) vs 7/11 (on)**, `aggressive` **0/11 (off) vs 8/11 (on)**, and
+`light` 0/11 either way (its sigma 0.008 is too small to move the detector). UFD is
+within ±1 flip of its camera/JPEG cue regardless of noise. So for the SDXL
+classifier the Gaussian stage is the cue that carries the result - the opposite of
+the pre-fix reading - while UFD is carried by camera/JPEG; a detector hardened
+against only one of these keeps its exposure to the other (see
+[`DEFENSE.md`](DEFENSE.md)).
 
-**Saturation / ceiling.** The `aggressive` preset is the **ceiling result**, not a
-recommended strength. SDXL is already at **11/11 from the camera/FFT/JPEG pipeline
-alone with noise off**, so `aggressive` buys no additional flips over `standard` -
-only visible quality loss - and UFD stays resistant even at the ceiling (≤1/9). The
-pipeline saturates against SDXL from `standard` onward; there is nothing left for a
-heavier preset to collapse.
+**No saturation; the preset ladder is a noise dial for SDXL.** Post-fix the
+pipeline does *not* saturate: `aggressive` (noise σ=0.05) flips **8/11**, more than
+`standard`'s **7/11** (σ=0.02), and `light` (σ=0.008) flips **0/11**. With the
+Gaussian stage off, every preset drops to 0-3/11 - so the extra flips come from the
+noise term, not the heavier camera/FFT/JPEG. `aggressive` is the ceiling only in
+the sense of most noise (and most visible quality loss); UFD, carried by its
+camera/JPEG cue, stays in the 2-4/9 band across all three presets.
 
 **Controls (real photos, expect "real").** Read these flip numbers against the
 detectors' baseline reliability on genuine photographs. On 3 real public-domain
 photos (scikit-image samples), `Organika/sdxl-detector` **false-positives 2/3** -
 it calls two real photos "AI" at p 0.999 and 0.895 - while `UniversalFakeDetect`
-is 0/3. The SDXL detector both over-flags real photos *and* collapses under
+is 0/3. The SDXL detector both over-flags real photos *and* is dented under
 processing; its 55% baseline flag rate and its flips should both be read with that
 unreliability in mind.
-[`controls_fp.json`](results/open-organika-sdxl-detector-20261222/controls_fp.json).
+[`controls_fp.json`](results/open-organika-sdxl-detector-20261223/controls_fp.json).
 
 **Break and recover (primary detector).** The SDXL head's recall on laundered
-fakes drops 0.60 -> 0.05; a linear head retrained on the same laundering (frozen
-backbone) recovers it to 0.85 (clean recall 0.85). See
-[`harden_results.json`](results/open-organika-sdxl-detector-20261222/harden_results.json)
+fakes drops 0.60 -> 0.35 (a smaller break than the pre-fix 0.05, because the
+laundering is now weaker); a linear head retrained on the same laundering (frozen
+backbone) recovers it to 0.95 (clean recall 0.95), at the cost of a laundered-real
+false-positive rate of 0.15. That recovery carries three limits: it hardens against
+the training preset only (`standard`), it raises the photo false-positive rate, and
+the real class is cats-vs-dogs only. See
+[`harden_results.json`](results/open-organika-sdxl-detector-20261223/harden_results.json)
 and [`DEFENSE.md`](DEFENSE.md).
 
-![SDXL fragility curve](results/open-organika-sdxl-detector-20261222/fragility.png)
+![SDXL fragility curve](results/open-organika-sdxl-detector-20261223/fragility.png)
 
-![before/after contact sheet](results/open-organika-sdxl-detector-20261222/contact_sheet.png)
+![before/after contact sheet](results/open-organika-sdxl-detector-20261223/contact_sheet.png)
 
 Before/after score cards:
-[`results/open-organika-sdxl-detector-20261222/cards/`](results/open-organika-sdxl-detector-20261222/cards/).
+[`results/open-organika-sdxl-detector-20261223/cards/`](results/open-organika-sdxl-detector-20261223/cards/).
 Determinism is **pixel-level**: identical input + preset + seed give bit-identical
 pixels; output *file* bytes differ only because the fabricated EXIF stamps the
 current time, so compare decoded pixels, not file hashes.
+
+### What the FFT fix changed
+
+The 2026-12-22 set ran a pipeline whose FFT reconstruction rode up in brightness
+(the 1/√f target diverges at DC), so the outputs clipped toward white - mean
+luminance roughly doubled, SSIM ~0.34 - and that over-exposure was doing part of
+the detector's work. Commit `0a9f83f` keeps the input's DC term and re-matches each
+channel's mean and contrast, so spectral matching is a reshaping, not an exposure
+lift. **The honest one line: the fix makes the effect weaker but the images
+photographic** - outputs now read like long exposures instead of white blobs (SSIM
+~0.34 -> ~0.66, LPIPS ~0.81 -> ~0.39 over the SDXL subset) - and, with the exposure
+artifact gone, Gaussian noise rather than FFT reshaping is the cue that carries the
+SDXL result. The 2026-12-22 directories are kept as the pre-fix record.
 
 ### Correction to the hypothesis above
 
 The "How it works" hypothesis - *moderate Gaussian noise degrades the fingerprint
 and a JPEG round-trip launders the residual* - is **not** what the measurement
-shows for these detectors (2026-12-22):
+shows for these detectors (2026-12-23), and the 2026-12-22 "spectral reshaping
+dominates" reading was itself an artifact of the brightness bug:
 
-- **Gaussian noise is not the main driver.** Noise alone flips 5/11 of the SDXL
-  detector's eligible subjects (mean p 0.98 -> 0.55). The collapse happens with
-  noise *off*: the full `standard` preset with the Gaussian stage disabled
-  already flips 10/11 (mean p 0.980 -> 0.109 over the flagged subset).
-- **JPEG does not "launder the residual."** Camera/JPEG alone is the *weakest*
-  single cue (2/11 flipped, mean 0.80). FFT spectral reshaping (5/11) and, above
-  all, the **combination** of stages (full-minus-noise: 9/11) drive the collapse.
+- **Gaussian noise *is* the SDXL driver now.** Noise alone flips 5/11 of the SDXL
+  detector's eligible subjects (mean p 0.98 -> 0.55); FFT alone flips only 1/11
+  (mean 0.94), and with noise *off* the full `standard` preset flips just 3/11
+  (mean 0.98 -> 0.71). Without the Gaussian term the pipeline barely moves the
+  detector.
+- **JPEG does not "launder the residual" either.** Camera/JPEG alone is the
+  *weakest* single SDXL cue (2/11 flipped, mean 0.80), and the non-noise
+  combination (full-minus-noise) flips only 2/11 - the pre-fix 9/11 for that same
+  ablation was driven by the over-exposure, now removed.
 - **The cues are non-additive and detector-specific.** For UFD, camera/JPEG alone
-  flips 5/9, yet adding FFT *restores* its confidence (0/9). Per-cue data:
-  [`mechanism.json`](results/open-organika-sdxl-detector-20261222/mechanism.json).
+  is the *strongest* single cue (5/9), FFT alone does nothing (0/9), and the full
+  `standard` preset flips 4/9. Per-cue data:
+  [`mechanism.json`](results/open-organika-sdxl-detector-20261223/mechanism.json).
 
 Regenerate the per-cue data from the shipped subjects
 ([`data/subjects/`](data/subjects/MANIFEST.md)) with
@@ -280,12 +313,20 @@ Regenerate the per-cue data from the shipped subjects
 
 A **dated black-box snapshot** of SightEngine's public `genai` detector, taken
 through its public web demo on **2026-12-22**, **unauthenticated and
-non-affiliated**. It is one dated data point that drifts whenever the vendor
-retrains - not a property of the images, not a certification, and **not** a claim
-that the tool "defeats SightEngine." This is the robustness-report framing; the
-report addressed to the vendor is
-[`disclosure/sightengine-report.md`](disclosure/sightengine-report.md) and this
-is its Appendix A. Full data + caveats:
+non-affiliated**. **This snapshot predates the FFT brightness fix**: its "after"
+images used the pre-fix, over-exposed pipeline, so it is **not comparable** to the
+post-fix open-detector table above, and its before/after delta also contains a
+PNG→JPEG re-encode + fabricated-EXIF change, not the laundering alone. The open
+figures were re-measured after the fix; the vendor stream was not (the anonymous
+cap reset, but the keyless demo upload could not be driven programmatically this
+session - see
+[`results/vendor-sightengine-20261223/`](results/vendor-sightengine-20261223/)).
+It is one dated data point that drifts whenever the vendor retrains - not a
+property of the images, not a certification, and **not** a claim that the tool
+"defeats SightEngine." This is the robustness-report framing; the report addressed
+to the vendor is
+[`disclosure/sightengine-report.md`](disclosure/sightengine-report.md) and this is
+its Appendix A. Full data + caveats:
 [`results/vendor-sightengine-20261222/`](results/vendor-sightengine-20261222/).
 
 **The cap is part of the result, not a footnote.** The public demo allows only a
@@ -314,13 +355,16 @@ that day** (the demo exposes none).
 Control row: human-photo FP controls and `sigma0` re-encode control - **not
 measured (keyless cap)**.
 
-**Where it lands, honestly.** The two open detectors sat at opposite ends of this
-same preset: SDXL **collapsed** (11/11 flipped, 0.980→0.001), UFD **barely moved**
-(1/9, 0.917→0.873). On this keyless snapshot SightEngine's `genai` lands at the
-**resistant end, with UFD** - 0/4 flipped, scores down only 5.5 pp - **not** in the
-middle and nowhere near SDXL's collapse. The one nuance we won't smooth over:
-subj_02 fell 14 points, so the preset is not inert; whether a heavier preset or
-larger N would reach the decision point is **unmeasured** on four images.
+**Where it lands, honestly (pre-fix comparison).** Against the **pre-fix** open
+numbers on this same over-exposed preset, the two open detectors sat at opposite
+ends - SDXL collapsed (11/11, 0.980→0.001), UFD barely moved (1/9, 0.917→0.873) -
+and SightEngine's `genai` landed at the **resistant end, with UFD**: 0/4 flipped,
+scores down only 5.5 pp. That comparison is now historical: the post-fix open
+effect is much weaker (SDXL dents to 7/11, UFD moves to 4/9), and the vendor was
+not re-measured, so a current head-to-head is **pending a re-run** on the fixed
+pipeline. The one nuance we won't smooth over: subj_02 fell 14 points even pre-fix,
+so the preset was not inert; whether the fixed (photographic) preset, a heavier
+one, or larger N reaches the decision point is **unmeasured**.
 
 Before / after demo verdicts (the 4 measured pairs):
 
@@ -351,8 +395,10 @@ collapses under which perturbation, which perturbations are cheap to augment
 against, and what a hardened detector retrains with (frequency-domain
 augmentation, a per-cue combination curriculum rather than a noise + JPEG one,
 ensembling across cues, and training against the perturbation's own signature).
-The ablation is why the curriculum is per-cue: the spectral and camera stages
-carry the collapse and the noise term contributes one flip at most.
+The ablation is why the curriculum is per-cue: for the SDXL classifier the
+Gaussian-noise stage carries the effect while FFT-only is near-inert, and for the
+CLIP-semantic detector the camera/JPEG stage is the strongest single cue - a
+detector hardened against one leaves the other open.
 It also makes the structural point that cryptographic provenance (C2PA) and
 pixel forensics answer different questions and neither substitutes for the
 other. Disclosure practice is in [`DISCLOSURE.md`](DISCLOSURE.md).
@@ -360,18 +406,23 @@ other. Disclosure practice is in [`DISCLOSURE.md`](DISCLOSURE.md).
 ## Threat model - what it does and does not affect
 
 Affects (pixel-level detectors):
-- frequency-fingerprint classifiers (the most exposed as measured: the SDXL
-  detector flips 11/11 at `standard`, carried by the spectral stage);
-- texture-statistic features (GLCM/LBP);
-- learned CNN detectors trained only on clean generator output;
-- metadata/EXIF heuristics (EXIF is trivially faked and should carry no weight).
+- frequency-fingerprint / CNN classifiers (the two measured: the SDXL detector
+  dents to 7/11 at `standard`, carried by the Gaussian-noise stage; the
+  CLIP-semantic UFD moves 4/9, carried by camera/JPEG);
+- texture-statistic features (GLCM/LBP) - **plausibly affected but untested** (no
+  GLCM/LBP detector was in the measured set);
+- learned CNN detectors trained only on clean generator output - **untested**
+  beyond the two above;
+- metadata/EXIF heuristics (EXIF is trivially faked and should carry no weight) -
+  **untested** (no EXIF-based detector was measured).
 
 Does not affect:
 - cryptographic provenance (C2PA / Content Credentials) - not in the pixels;
 - specific deployed invisible watermarks (no evidence of removal is claimed);
 - multi-signal pipelines that fuse provenance, reverse search, and human review;
-- a detector hardened per `DEFENSE.md` - the perturbations are cheap to augment
-  against, and heavy presets leave their own detectable signature.
+- a detector hardened per `DEFENSE.md` - **not separately tested**; the claim that
+  a hardened detector is unaffected, and that heavy presets leave their own
+  detectable signature, is a design expectation here, not a measured result.
 
 ## Limitations
 
