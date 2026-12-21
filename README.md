@@ -178,8 +178,8 @@ see [What the FFT fix changed](#what-the-fft-fix-changed)). Two detectors, repor
 (primary) and
 [`results/open-universalfakedetect-20261223/`](results/open-universalfakedetect-20261223/)
 (second arm). The pre-fix 2026-12-22 set is kept for comparison; a keyless, dated,
-**pre-fix** SightEngine snapshot is in the "Vendor case note (dated)" subsection
-below - reported separately and never pooled with these.
+**post-fix** (2026-12-23) SightEngine snapshot is in the "Vendor case note (dated)"
+subsection below - reported separately and never pooled with these.
 
 **Headline (2026-12-23).** On 20 diffusiondb subjects - Stable-Diffusion-v1.4-era
 generations scored by an SDXL-specialised detector, a train/test generator
@@ -312,68 +312,77 @@ Regenerate the per-cue data from the shipped subjects
 ### Vendor case note (dated)
 
 A **dated black-box snapshot** of SightEngine's public `genai` detector, taken
-through its public web demo on **2026-12-22**, **unauthenticated and
-non-affiliated**. **This snapshot predates the FFT brightness fix**: its "after"
-images used the pre-fix, over-exposed pipeline, so it is **not comparable** to the
-post-fix open-detector table above, and its before/after delta also contains a
-PNG→JPEG re-encode + fabricated-EXIF change, not the laundering alone. The open
-figures were re-measured after the fix; the vendor stream was not (the anonymous
-cap reset, but the keyless demo upload could not be driven programmatically this
-session - see
-[`results/vendor-sightengine-20261223/`](results/vendor-sightengine-20261223/)).
-It is one dated data point that drifts whenever the vendor retrains - not a
-property of the images, not a certification, and **not** a claim that the tool
-"defeats SightEngine." This is the robustness-report framing; the report addressed
-to the vendor is
+through its public web demo on **2026-12-23**, **unauthenticated and
+non-affiliated**, **after the FFT brightness fix** (`0a9f83f`), so the "after"
+images are the photographic post-fix outputs (SSIM ~0.66 at this preset), the same
+pipeline as the open-detector table above. It is one dated data point that drifts
+whenever the vendor retrains - not a property of the images, not a certification,
+and **not** a claim that the tool "defeats SightEngine." This is the
+robustness-report framing; the report addressed to the vendor is
 [`disclosure/sightengine-report.md`](disclosure/sightengine-report.md) and this is
 its Appendix A. Full data + caveats:
-[`results/vendor-sightengine-20261222/`](results/vendor-sightengine-20261222/).
+[`results/vendor-sightengine-20261223/`](results/vendor-sightengine-20261223/).
 
-**The cap is part of the result, not a footnote.** The public demo allows only a
-limited number of anonymous checks: after **8 anonymous checks** it gates further
-use behind account signup. Those 8 were spent on **4 subjects × (before, after)**.
-We **did not create an account** - keeping the snapshot to the public, keyless demo
-(nothing signed up for, no terms accepted) is deliberate. So **N = 4**, and the
-human-photo false-positive controls and the re-encode (`sigma0`) control
-**could not be measured keyless** and were not run. The free tier (50/day, keyed)
-is the documented path that would complete them.
+**The cap is part of the result, not a footnote.** The public demo allows only
+**8 anonymous checks**, then gates further use behind account signup. Those 8 went
+on **4 subjects × (before, after)**, and the 8th (subj_03 after) was refused
+mid-submission, so there are **3 complete pairs** and a gated 4th. We **did not
+create an account** - keeping the snapshot to the public, keyless demo (nothing
+signed up for, no terms accepted) is deliberate. The human-photo false-positive
+controls and the re-encode (`sigma0`) control **could not be measured keyless** and
+were not run. The free tier (50/day, keyed) is the documented path that would
+complete them.
 
-All four pristine subjects were flagged *Likely AI-generated* at baseline
-(eligible 4/4). Score = the demo's big **"GenAI" panel percentage**; verdict = the
-demo headline. The panel-to-API (`type.ai_generated`) **field mapping is
-unverified** (no key used), and the `genai` model **version is whatever was live
-that day** (the demo exposes none).
+All four pristine subjects were flagged *Likely AI-generated* at baseline. Score =
+the demo's big **"GenAI" panel percentage**; verdict = the demo headline. The
+panel-to-API (`type.ai_generated`) **field mapping is unverified** (no key used),
+and the `genai` model **version is whatever was live that day** (the demo exposes
+none).
 
 | id | GenAI before | GenAI after (`standard`) | Δ | flipped |
 |---|---|---|---|---|
-| subj_00 | 94% | 90% | −4 | no |
+| subj_00 | 94% | 93% | −1 | no |
 | subj_01 | 94% | 91% | −3 | no |
-| subj_02 | 95% | 81% | −14 | no |
-| subj_03 | 95% | 94% | −1 | no |
-| **mean** | **94.5%** | **89.0%** | **−5.5** | **0 / 4** |
+| subj_02 | 95% | 95% | 0 | no |
+| subj_03 | 95% | gated (anonymous cap) | - | - |
+| **mean (3 complete pairs)** | **94.3%** | **93.0%** | **−1.3** | **0 / 3** |
 
 Control row: human-photo FP controls and `sigma0` re-encode control - **not
 measured (keyless cap)**.
 
-**Where it lands, honestly (pre-fix comparison).** Against the **pre-fix** open
-numbers on this same over-exposed preset, the two open detectors sat at opposite
-ends - SDXL collapsed (11/11, 0.980→0.001), UFD barely moved (1/9, 0.917→0.873) -
-and SightEngine's `genai` landed at the **resistant end, with UFD**: 0/4 flipped,
-scores down only 5.5 pp. That comparison is now historical: the post-fix open
-effect is much weaker (SDXL dents to 7/11, UFD moves to 4/9), and the vendor was
-not re-measured, so a current head-to-head is **pending a re-run** on the fixed
-pipeline. The one nuance we won't smooth over: subj_02 fell 14 points even pre-fix,
-so the preset was not inert; whether the fixed (photographic) preset, a heavier
-one, or larger N reaches the decision point is **unmeasured**.
+**What it shows, and what it doesn't.** On these three pairs nothing came close to
+the decision point: 0/3 flipped, drops of 1 and 3 points, and subj_02 did not move
+at all. Read that as a direction, not a robustness measurement: N=3, a single date,
+no controls, no σ curve, and the subset is not row-aligned with the open detectors
+(below). It does not show that `genai` resists this processing the way any open
+detector does; it shows that this preset did not move it on these three images
+that day.
 
-Before / after demo verdicts (the 4 measured pairs):
+Two confounds sit next to these numbers:
+
+1. **Format and metadata.** The "after" files are JPEGs carrying fabricated camera
+   EXIF (`PurinCamera`, `Model420X`, `NovaImageProcessor`); the "before" files are
+   pristine PNGs. A detector that reads the container or the tags saw different
+   evidence, not only different pixels, and only a re-encode-only control separates
+   the two.
+2. **Subset.** subj_01 is flagged by neither open detector at baseline, and only
+   two of the four (subj_02, subj_03) are in UniversalFakeDetect's flagged set -
+   of the three complete pairs, only subj_02. The vendor and open columns are not
+   row-aligned, so they cannot be compared subject by subject.
+
+**Pre-fix history (2026-12-22, not comparable).** An earlier keyless snapshot ran
+the pre-fix, over-exposed "after" images through the same demo: 0/4 flipped, mean
+GenAI 0.945 → 0.890, with one 14-point drop (subj_02). Those afters are a different
+image set (SSIM ~0.34, clipped toward white), so the two snapshots are not
+comparable and should not be pooled. Data:
+[`results/vendor-sightengine-20261222/`](results/vendor-sightengine-20261222/).
+
+The measurement and its bound, 2026-12-23 - a verdict panel (subj_02 after,
+95%, unmoved) and the anonymous cap that stopped the 8th check (subj_03 after):
 
 <table>
-<tr><th>subject</th><th>before (pristine)</th><th>after (<code>standard</code>)</th></tr>
-<tr><td>subj_00</td><td><img src="results/vendor-sightengine-20261222/shots/subj_00__before.png" width="380"></td><td><img src="results/vendor-sightengine-20261222/shots/subj_00__after.png" width="380"></td></tr>
-<tr><td>subj_01</td><td><img src="results/vendor-sightengine-20261222/shots/subj_01__before.png" width="380"></td><td><img src="results/vendor-sightengine-20261222/shots/subj_01__after.png" width="380"></td></tr>
-<tr><td>subj_02</td><td><img src="results/vendor-sightengine-20261222/shots/subj_02__before.png" width="380"></td><td><img src="results/vendor-sightengine-20261222/shots/subj_02__after.png" width="380"></td></tr>
-<tr><td>subj_03</td><td><img src="results/vendor-sightengine-20261222/shots/subj_03__before.png" width="380"></td><td><img src="results/vendor-sightengine-20261222/shots/subj_03__after.png" width="380"></td></tr>
+<tr><th>verdict panel (subj_02, after)</th><th>cap reached (subj_03, after)</th></tr>
+<tr><td><img src="results/vendor-sightengine-20261223/shots/subj_02__after__verdict.png" width="380"></td><td><img src="results/vendor-sightengine-20261223/shots/subj_03__after__capped.png" width="380"></td></tr>
 </table>
 
 Reproduce against your own model (needs your own `SIGHTENGINE_API_USER` /

@@ -33,20 +33,26 @@ the old one it replaces.
 - `secondary-double-laundering-20261223/` — double-laundering of the 8 provided
   ComfyUI images (both read "real" at baseline; re-measured through the fixed
   pipeline).
-- `vendor-sightengine-20261223/` — **re-shoot attempt (not completed).** The
-  anonymous demo cap reset and the fixed "after" images are staged, but the keyless
-  upload could not be driven programmatically this session; see its `README.md`.
+- `vendor-sightengine-20261223/` - **SightEngine `genai` vendor case note,
+  2026-12-23, post-fix** (dated, unauthenticated, non-affiliated public-demo
+  snapshot). This is the vendor data of record: 3 complete before/after pairs and
+  a 4th gated by the anonymous 8-check cap, 0/3 flipped, GenAI 94/94/95% →
+  93/91/95%. Holds `results.json`/`results.csv`, the post-fix `processed/` images,
+  the resolved config, and two screenshots (a verdict panel and the cap). A
+  direction, not a robustness measurement: no controls, no σ curve, a JPEG+EXIF vs
+  PNG confound, and a subset not row-aligned with the open detectors; see its
+  `README.md`.
 
 ## Pre-fix record (kept, `-20261222`)
 
 - `open-*-20261222/` — the pre-fix open-detector runs (SDXL + UFD, all presets,
   noise on/off), kept for comparison.
 - `secondary-double-laundering-20261222/` — pre-fix secondary study.
-- `vendor-sightengine-20261222/` — **SightEngine `genai` vendor case note,
-  conducted 2026-12-22** (dated, unauthenticated, non-affiliated public-demo
-  snapshot; N=4, keyless anonymous cap, no controls). **This is the standing vendor
-  datum and it predates the fix** — its "after" images used the over-exposed
-  pipeline, so it is not comparable to the `-20261223` open numbers.
+- `vendor-sightengine-20261222/` - **pre-fix SightEngine history, 2026-12-22**
+  (dated, unauthenticated, non-affiliated public-demo snapshot; N=4, keyless
+  anonymous cap, no controls). Its "after" images used the over-exposed pipeline,
+  so it is not comparable to the `-20261223` numbers, vendor or open; superseded by
+  `vendor-sightengine-20261223/`.
 
 Do not hand-enter numbers into this directory or the README. Every value must
 come from a runner (`eval/run_eval.py`, `bench/run_bench.py`, or

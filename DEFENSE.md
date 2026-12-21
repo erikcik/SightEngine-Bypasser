@@ -60,24 +60,26 @@ and read the curve. Typical structure to look for:
   is carried by a *different* cue - camera/JPEG-only 5/9 (its strongest), FFT-only
   0/9 - so **fragility is detector-specific: measure per detector, never pool.**
   Raw per-cue data: `results/open-organika-sdxl-detector-20261223/mechanism.json`.
-- **Vendor snapshot (SightEngine `genai`, dated, keyless).** A third, black-box
-  data point confirms the "measure per detector" point from the resistant side.
-  Measured 2026-12-22 through SightEngine's public web demo (unauthenticated,
+- **Vendor snapshot (SightEngine `genai`, dated, keyless).** Measured 2026-12-23,
+  after the FFT fix, through SightEngine's public web demo (unauthenticated,
   non-affiliated, model version whatever was live that day; GenAI panel score,
-  API field mapping unverified): on **N = 4** diffusiondb subjects all flagged
-  AI-generated at baseline (mean GenAI 0.945), the full `standard` preset left
-  **0/4 flipped**, mean 0.945 → 0.890 (Δ −0.055). **This snapshot predates the FFT
-  fix**: the "after" images used the pre-fix, over-exposed pipeline, and the
-  before/after delta also contains a PNG→JPEG re-encode + fabricated-EXIF change
-  (the before is a pristine PNG), so it is **not comparable** to the post-fix open
-  numbers above and a re-encode-only control is needed to separate the two. On that
-  pre-fix basis `genai` behaved like `UniversalFakeDetect`, not like the SDXL
-  classifier. Scope is thin on purpose: the anonymous demo caps at 8 checks (spent
-  on 4×before/after), so false-positive and re-encode controls are **unmeasured**
-  and there is no per-σ curve; the cap has since reset but the keyless re-shoot
-  could not be automated (see `results/vendor-sightengine-20261223/README.md`), so
-  a keyed rerun (free tier, 50/day) remains the way to supply both. Data:
-  `results/vendor-sightengine-20261222/`; disclosure draft:
+  API field mapping unverified). The anonymous cap (8 checks) left **3 complete
+  before/after pairs** and a gated 4th: the `standard` preset flipped **0/3**,
+  GenAI 94/94/95% → 93/91/95% (mean 94.3% → 93.0%), and one subject did not move.
+  What it means for a defender: a semantic or provenance-like detector (this
+  panel also names the generator family) was not reached on this snapshot by the
+  pixel cues this pipeline adds - noise, spectral reshaping, camera/JPEG - so
+  a pixel classifier's result neither predicts nor stands in for it; **test it
+  separately**. That is a direction from N=3, not a robustness measurement: one date,
+  no controls, no σ curve. Two confounds apply. (1) The "after" files are JPEGs
+  with fabricated camera EXIF while the "before" files are pristine PNGs, so the
+  delta mixes the pixel changes with a container and metadata change; a
+  re-encode-only control separates them. (2) The subset is not row-aligned with the
+  open detectors: subj_01 is flagged by neither at baseline, and only two of the
+  four are in UniversalFakeDetect's flagged set. A keyed rerun (free tier, 50/day)
+  is the way to add controls and a curve. Data:
+  `results/vendor-sightengine-20261223/`; pre-fix history (over-exposed afters,
+  not comparable): `results/vendor-sightengine-20261222/`; disclosure draft:
   `disclosure/sightengine-report.md`.
 - **Texture-statistic detectors** (GLCM/LBP-style second-order features): the
   pipeline includes GLCM/LBP normalization and camera simulation stages, but **no

@@ -1,0 +1,5 @@
+id,ai_probability_before,ai_probability_after,verdict_before,verdict_after,flipped
+subj_00,0.94,0.93,Likely AI-generated,Likely AI-generated,False
+subj_01,0.94,0.91,Likely AI-generated,Likely AI-generated,False
+subj_02,0.95,0.95,Likely AI-generated,Likely AI-generated,False
+subj_03,0.95,,Likely AI-generated,gated,False
