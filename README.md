@@ -11,7 +11,7 @@ benchmark, and its guidance is addressed to the people who build detectors.
 
 > **Education-only; robustness research.** Not affiliated with, endorsed by, or
 > sponsored by SightEngine or any other vendor. Every score it reports is a
-> dated snapshot of one vendor's pixel classifier and drifts as that model is
+> dated snapshot of one detector on one date and drifts as that model is
 > updated. It is a surviving-evidence (pixel-forensics) measurement only: it does
 > **not** read, forge, or strip cryptographic provenance, and it will **not**
 > defeat a C2PA / Content Credentials signature, because that signal is not in

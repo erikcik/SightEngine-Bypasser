@@ -21,9 +21,9 @@ The published measurements carry further limits of their own:
 
 - **Two dates, one fix.** The open-detector numbers were re-measured 2026-12-23
   after an FFT brightness fix (commit `0a9f83f`) that removed an over-exposure
-  artifact; the pre-fix 2026-12-22 set is kept for comparison, and the vendor
-  snapshot is the pre-fix one. Nothing here shows how the numbers move as models
-  are retrained.
+  artifact; the pre-fix 2026-12-22 set is kept for comparison. Both vendor
+  snapshots predate or straddle the fix and are reported separately. Nothing here
+  shows how the numbers move as models are retrained.
 - **Two open detectors.** The per-cue findings rest on `Organika/sdxl-detector`
   and UniversalFakeDetect (CLIP:ViT-L/14) only, on 20 subjects, with flips
   counted over each detector's baseline-flagged subset (11 and 9).
@@ -34,14 +34,15 @@ The published measurements carry further limits of their own:
 - **Unreliable primary detector.** On 3 real public-domain photos the SDXL
   detector calls two "AI" (p 0.999 and 0.895); UniversalFakeDetect calls none.
   Its baseline flags and its flips both carry that unreliability.
-- **Four-image vendor snapshot, pre-fix.** The SightEngine numbers come from the
-  public web demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 4
-  subjects, 0/4 flipped, and no real-photo or re-encode controls. It was taken
-  2026-12-22 and **predates the FFT fix** (the "after" images used the over-exposed
-  pipeline and are JPEGs with fabricated EXIF vs pristine-PNG befores), so it is not
-  comparable to the post-fix open numbers. The panel-to-API field mapping and the
-  model version are unverified. It is one dated data point, not a measurement of the
-  vendor's model.
+- **Vendor snapshot, three pairs.** The SightEngine numbers come from the public web
+  demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 3 complete
+  before/after pairs and a gated fourth, 0/3 flipped, and no real-photo or
+  re-encode controls. Taken 2026-12-23 on the post-fix pipeline, so the afters are
+  photographic; they are still JPEGs with fabricated EXIF against pristine-PNG
+  befores, and the subset is not row-aligned with the open detectors. The
+  panel-to-API field mapping and the model version are unverified. A 2026-12-22
+  pre-fix snapshot (0/4) is kept as history and is not comparable. One dated data
+  point, not a measurement of the vendor's model.
 
 ## What the pipeline can affect
 

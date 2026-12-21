@@ -94,7 +94,7 @@ This is a dated snapshot of one model and is expected to drift.
    through the public web demo, reading the demo's **"GenAI" panel percentage** and
    headline verdict. **No API key and no account were used.**
 
-## Result (N = 3 complete pairs, post-fix `standard`, seed 1, 2026-12-23)
+## Appendix A - the `genai` snapshot (N = 3 complete pairs, post-fix `standard`, seed 1, 2026-12-23)
 
 | id | GenAI before | GenAI after | Δ | verdict before → after | flipped |
 |---|---|---|---|---|---|
