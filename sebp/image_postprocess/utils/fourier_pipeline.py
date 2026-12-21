@@ -126,6 +126,9 @@ def fourier_match_spectrum(img_arr: np.ndarray,
                                   0.0))
 
         final_multiplier = 1.0 + (mult_2d - 1.0) * (weight * strength)
+        # The 1/sqrt(f) target diverges at DC; keep the input's DC so the
+        # reconstruction does not ride up in brightness.
+        final_multiplier[h // 2, w // 2] = 1.0
 
         if randomness and randomness > 0.0:
             noise = rng.normal(loc=1.0, scale=randomness, size=final_multiplier.shape)
@@ -145,6 +148,12 @@ def fourier_match_spectrum(img_arr: np.ndarray,
         img_back = np.fft.ifft2(F_ishift)
         img_back = np.real(img_back)
 
+        # Spectral matching changes the global energy as well as the shape;
+        # restore the channel's mean and contrast before blending so the
+        # result is a reshaping, not an exposure lift.
+        mu_s, sd_s = float(channel.mean()), float(channel.std() + 1e-6)
+        mu_b, sd_b = float(img_back.mean()), float(img_back.std() + 1e-6)
+        img_back = (img_back - mu_b) * (sd_s / sd_b) + mu_s
         blended = (1.0 - strength) * channel + strength * img_back
         out[:, :, c] = blended
 
