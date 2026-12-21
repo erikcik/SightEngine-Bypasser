@@ -67,6 +67,10 @@ def main(argv=None) -> int:
     ap.add_argument("--plot", action="store_true", help="also write <out>/fragility.png")
     ap.add_argument("--no-baseline", action="store_true",
                     help="skip scoring the unmodified images")
+    ap.add_argument("--no-noise", action="store_true",
+                    help="disable the additive Gaussian-noise stage entirely "
+                         "(the swept sigma becomes a label only); isolates the "
+                         "FFT/camera/JPEG cues to test whether noise is the driver")
     ns = ap.parse_args(argv)
 
     if ns.manifest:
@@ -90,6 +94,7 @@ def main(argv=None) -> int:
         include_baseline=not ns.no_baseline,
         keep_outputs=ns.keep_outputs,
         out_dir=ns.out,
+        no_noise=ns.no_noise,
     )
     _print_summary(sweep)
 

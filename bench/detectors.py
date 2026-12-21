@@ -76,6 +76,9 @@ def normalize_detector(detector: Any) -> Detector:
 # lazily so that `bench` has no hard dependency on `eval` or on `requests`.
 _REGISTRY = {
     "sightengine": "eval.detectors.sightengine:SightEngineDetector",
+    "sdxl-detector": "eval.detectors.hf_detectors:SDXLDetector",
+    "ai-image-detector": "eval.detectors.hf_detectors:AIDetector",
+    "ufd": "eval.detectors.hf_detectors:UFDDetector",
     "null": "bench.detectors:NullDetector",
 }
 

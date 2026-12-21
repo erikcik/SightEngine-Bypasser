@@ -51,13 +51,23 @@ def process_variant(
     noise_sigma: Optional[float] = None,
     seed: int = 1,
     out_path: Optional[str] = None,
+    no_noise: bool = False,
 ) -> str:
     """
     Apply a preset (with an optional noise_sigma override) to one image and
     return the path to the processed output. If out_path is None a temp JPEG is
     created and the caller is responsible for cleanup.
+
+    ``no_noise=True`` disables the additive Gaussian-noise stage [B] entirely
+    (``args.noise = False``) regardless of any ``noise_sigma`` override. This
+    isolates the rest of the pipeline (FFT/spectral reshaping, camera sim, JPEG)
+    so the per-cue question "is the Gaussian noise term the driver?" can be
+    measured directly, matching the ``full_no_noise`` ablation config.
     """
     args, _ = sebp.resolve_args(preset=preset, seed=seed, noise_sigma=noise_sigma)
+    if no_noise:
+        args.noise = False
+        args.noise_std = 0.0
     if out_path is None:
         fd, out_path = tempfile.mkstemp(suffix=".jpg", prefix="sebp_bench_")
         os.close(fd)
@@ -85,11 +95,16 @@ def run_sweep(
     keep_outputs: bool = False,
     out_dir: Optional[str] = None,
     progress: bool = True,
+    no_noise: bool = False,
 ) -> SweepResult:
     """
     For each image, score the unmodified file (baseline) and then the file
     processed at each sigma using ``preset``. ``sigma = 0`` is treated as the
     preset default; pass it explicitly to measure the preset "as is".
+
+    With ``no_noise=True`` the Gaussian-noise stage is disabled for every point
+    (the swept sigma becomes a label only), which measures the preset's
+    non-noise cues (FFT/camera/JPEG) in isolation.
 
     Returns a SweepResult. Each sample records the baseline probability and the
     per-sigma probabilities so the fragility curve can be recomputed later.
@@ -105,6 +120,7 @@ def run_sweep(
             "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "sebp_version": sebp.__version__,
             "n_images": len(images),
+            "noise_stage": "disabled" if no_noise else "enabled",
         },
     )
     keep_dir = Path(out_dir) / "processed" if (keep_outputs and out_dir) else None
@@ -125,7 +141,8 @@ def run_sweep(
                 str(keep_dir / f"{stem}_sigma{sigma}.jpg") if keep_dir else None
             )
             processed = process_variant(
-                img, preset=preset, noise_sigma=sigma, seed=seed, out_path=out_path
+                img, preset=preset, noise_sigma=sigma, seed=seed,
+                out_path=out_path, no_noise=no_noise,
             )
             sample["scores"][str(sigma)] = _score(detector, processed)
             if not keep_dir and processed and os.path.exists(processed):
