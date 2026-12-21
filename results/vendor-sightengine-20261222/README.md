@@ -1,4 +1,8 @@
-# vendor-sightengine-20261222 — dated case note (conducted)
+# vendor-sightengine-20261222 — pre-fix history, not comparable
+
+> **Historical.** The 2026-12-22 afters were produced before the FFT brightness fix
+> (`0a9f83f`) and are over-exposed. The current vendor datum is
+> `results/vendor-sightengine-20261223/`; do not compare or pool the two.
 
 **One date, one model snapshot, unauthenticated, non-affiliated.** This is a
 black-box robustness snapshot of SightEngine's public `genai` AI-image detector,
