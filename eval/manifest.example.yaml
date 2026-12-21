@@ -1,0 +1,20 @@
+# Example dataset manifest.
+#
+# A manifest is a list of images to evaluate. Entries may be bare paths or
+# {path, label} maps; `label` is optional ground truth passed through to the
+# results for reporting. You can also use a .json or a .txt (one path per line)
+# manifest - see eval/dataset.py.
+#
+# Replace these with your own images. For a meaningful before/after number the
+# baseline set should be images a detector already flags as AI-generated.
+
+images:
+  - path: /path/to/your/ai_images/sample_0001.png
+    label: ai
+  - path: /path/to/your/ai_images/sample_0002.png
+    label: ai
+  - path: /path/to/your/ai_images/sample_0003.png
+    label: ai
+  # Optionally include genuine photographs as controls:
+  # - path: /path/to/real_photos/dsc_0001.jpg
+  #   label: real
