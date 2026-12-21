@@ -1,4 +1,6 @@
-# Family-Specific Fragility and the Cost of Hardening AI-Image Detectors
+# Detector-Specific Fragility and the Cost of Hardening AI-Image Detectors
+
+Eray Baydemir, independent researcher · [eraybaydemir.com](https://eraybaydemir.com) · [GitHub](https://github.com/erikcik)
 
 [Read the paper](main.pdf) or open the [LaTeX source](main.tex).
 Build from this directory with `tectonic main.tex`. The PDF uses the repository's
@@ -22,8 +24,12 @@ and [UniversalFakeDetect](../results/open-universalfakedetect-20261222/).
 The archived plots average all 20 inputs separately for each model. Figure 2
 and the paired tables select the original flags from the per-image scores.
 The PNG ablation and JPEG preset runs have different final encodings.
-The recovery experiment has a balanced test split of 20 generated images and
-20 photographs. Its photo false-positive rates follow from recall and accuracy.
+The head fit uses 80 training and 20 test images per class. The released
+Swin head uses pooled features. The new head uses the upper-left spatial
+vector before final normalization and pooling, despite the “CLS” label in
+the archived JSON. We tested only the training preset, on which the photo
+false-positive rate rose from 0.00 to 0.10, and the head may have learned
+subject matter because every photograph came from Cats vs Dogs.
 
 ## Rebuilding the tables
 

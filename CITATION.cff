@@ -1,18 +1,35 @@
 cff-version: 1.2.0
 title: "SightEngine-Bypasser: a perturbation benchmark for AI-image detectors"
-message: "If you use this software or its measurements, please cite it and the UnMarker paper it draws on."
+message: >-
+  Please cite the accompanying paper for the benchmark and its measurements.
+  Credit PurinNyova for the upstream utility and Kassis and Hengartner
+  for UnMarker when referring to the optional non-semantic stage.
 type: software
+version: "0.1.0"
+date-released: 2026-12-22
 authors:
-  - alias: erikcik
+  - family-names: Baydemir
+    given-names: Eray
+    alias: erikcik
+    website: "https://eraybaydemir.com"
 repository-code: "https://github.com/erikcik/SightEngine-Bypasser"
+preferred-citation:
+  type: unpublished
+  title: "Detector-Specific Fragility and the Cost of Hardening AI-Image Detectors"
+  authors:
+    - family-names: Baydemir
+      given-names: Eray
+      affiliation: "Independent researcher"
+      website: "https://eraybaydemir.com"
+  year: 2026
+  url: "https://github.com/erikcik/SightEngine-Bypasser/blob/main/paper/main.pdf"
 abstract: >-
-  A benchmark for measuring where AI-image detectors are brittle, so they can
-  be hardened. A detector-agnostic harness sweeps perturbation strength and
-  reports a detector's fragility curve, measured and reported per detector
-  family. The perturbations come from a ComfyUI node pack and Python
-  library that apply a multi-stage, camera-like pipeline to images: FFT
-  spectral reshaping, Gaussian sensor noise, and physical-camera simulation
-  with JPEG recompression.
+  This benchmark measures how post-processing changes each AI-image
+  detector's scores and decisions on paired images. It adapts the pipeline
+  from PurinNyova's Image-Detection-Bypass-Utility to evaluate spectral
+  reshaping, noise and camera simulation with JPEG recompression.
+  The optional non-semantic stage derived from UnMarker was disabled
+  in all reported runs.
 license: AGPL-3.0-or-later
 keywords:
   - ai-image-detection
