@@ -42,7 +42,8 @@ and read the curve. Typical structure to look for:
   flagged at baseline, mean p(AI) 0.98): there is **no Gaussian-noise collapse
   threshold** - the detector is already below 0.5 with the noise stage off (full
   `standard` preset, `--no-noise`: mean p 0.980 -> 0.109 over the flagged subset,
-  10/11 flipped). Per-cue mean p(AI) over the
+  10/11 flipped; the ablation's 9/11 is the same settings saved as PNG instead of
+  JPEG). Per-cue mean p(AI) over the
   flagged subset: noise-only 0.55 (5/11 flip), fft-only 0.46 (5/11),
   camera/JPEG-only 0.80 (2/11, the **weakest** cue), full-minus-noise 0.15
   (9/11), full standard 0.005 (11/11). So the collapse is driven by FFT reshaping

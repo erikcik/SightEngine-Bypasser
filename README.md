@@ -51,8 +51,9 @@ partly cancel. What the matrix shows for the primary `Organika/sdxl-detector`:
   a contributor, not the driver.
 - **Camera + JPEG is the weakest single cue, not a "launderer".** Camera/JPEG
   alone flips only 2/11 (mean p 0.80); it is the **combination** of stages that
-  collapses the detector (full-minus-noise ablation 9/11; full `standard` 11/11,
-  mean p 0.005).
+  collapses the detector (full-minus-noise ablation 9/11, PNG; full `standard`
+  11/11, mean p 0.002 on the JPEG-ending preset run - the ablation's PNG mean of
+  0.005 for the same settings is the save-format difference noted below).
 - **Fragility is detector-family-specific.** The same pipeline that collapses the
   SDXL classifier (11/11) barely moves the CLIP-semantic detector (1/9). So the
   preset ladder is a *design* problem - which cues, in which combination, against
@@ -348,8 +349,10 @@ python -m bench.run_bench --manifest <your_manifest> --detector sightengine \
 [`DEFENSE.md`](DEFENSE.md) is the constructive half of this project: which cue
 collapses under which perturbation, which perturbations are cheap to augment
 against, and what a hardened detector retrains with (frequency-domain
-augmentation, a noise + JPEG curriculum centred on the measured collapse point,
+augmentation, a per-cue combination curriculum rather than a noise + JPEG one,
 ensembling across cues, and training against the perturbation's own signature).
+The ablation is why the curriculum is per-cue: the spectral and camera stages
+carry the collapse and the noise term contributes one flip at most.
 It also makes the structural point that cryptographic provenance (C2PA) and
 pixel forensics answer different questions and neither substitutes for the
 other. Disclosure practice is in [`DISCLOSURE.md`](DISCLOSURE.md).
