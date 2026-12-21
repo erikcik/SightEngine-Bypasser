@@ -25,8 +25,9 @@ benchmark, and its guidance is addressed to the people who build detectors.
   point, and harden against it. Start with [`DEFENSE.md`](DEFENSE.md).
 - **Forensic analysts** - understand what camera-like processing does to the
   cues a classifier reads, and why pixel forensics needs provenance beside it.
-- **The robustness community** - a reproducible apparatus for the
-  noise/JPEG-laundering question, with dated, single-vendor measurements.
+- **The robustness community** - a reproducible per-cue ablation (on the
+  primary detector the spectral stage carries the collapse, noise is partial and
+  camera/JPEG is the weakest cue), with dated measurements per detector family.
 
 ## How it works
 
@@ -205,7 +206,11 @@ standard 0.02, aggressive 0.05); "noise off" disables the Gaussian stage entirel
 *Flip counts are over the baseline-flagged subset only (SDXL n=11, UFD n=9) and
 are never pooled across detectors. Per-run data in each
 `results/open-*-<preset>[-nonoise]-20261222/results.json`; noise-off runs
-cross-check the σ=0 column of the noise-on sweeps.*
+cross-check the σ=0 column of the noise-on sweeps. The per-cue `full_no_noise`
+row in `mechanism.json` (9/11) and the `standard` noise-off row here (10/11)
+use the same pipeline settings and differ only in the final save format (the
+ablation writes PNG, these preset runs end on a JPEG save), so they are not two
+measurements of one thing.*
 
 **Noise on vs off - the crux.** Turning the Gaussian-noise term off changes almost
 nothing: the collapse is set by the *preset level* (camera/FFT/JPEG strength), not
@@ -255,7 +260,8 @@ shows for these detectors (2026-12-22):
 
 - **Gaussian noise is not the main driver.** Noise alone flips 5/11 of the SDXL
   detector's eligible subjects (mean p 0.98 -> 0.55). The collapse happens with
-  noise *off*: the full preset at sigma = 0 already flips 10/11 (mean p -> 0.06).
+  noise *off*: the full `standard` preset with the Gaussian stage disabled
+  already flips 10/11 (mean p 0.980 -> 0.109 over the flagged subset).
 - **JPEG does not "launder the residual."** Camera/JPEG alone is the *weakest*
   single cue (2/11 flipped, mean 0.80). FFT spectral reshaping (5/11) and, above
   all, the **combination** of stages (full-minus-noise: 9/11) drive the collapse.
@@ -351,7 +357,8 @@ other. Disclosure practice is in [`DISCLOSURE.md`](DISCLOSURE.md).
 ## Threat model - what it does and does not affect
 
 Affects (pixel-level detectors):
-- frequency-fingerprint classifiers (the primary target of the hypothesis);
+- frequency-fingerprint classifiers (the most exposed as measured: the SDXL
+  detector flips 11/11 at `standard`, carried by the spectral stage);
 - texture-statistic features (GLCM/LBP);
 - learned CNN detectors trained only on clean generator output;
 - metadata/EXIF heuristics (EXIF is trivially faked and should carry no weight).

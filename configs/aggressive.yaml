@@ -5,7 +5,7 @@ description: >-
   perturbation, and Gaussian sensor noise at sigma = 0.05 (fraction of 255).
   This reads the high end of the fragility curve; expect visible quality loss.
 
-# Primary independent variable: Gaussian noise standard deviation (fraction of 255).
+# Swept, not dominant: Gaussian noise standard deviation (fraction of 255).
 noise_sigma: 0.05
 seed: 1
 

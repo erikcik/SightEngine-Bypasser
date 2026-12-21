@@ -31,14 +31,18 @@ Run `python -m bench.run_bench --detector <yours> --sigmas 0,0.004,0.008,0.012,0
 and read the curve. Typical structure to look for:
 
 - **Frequency-fingerprint detectors** (classifiers keyed on periodic spectral
-  peaks from the generator's upsampler) are the most exposed. Additive Gaussian
-  noise raises the noise floor across the high-frequency band; a JPEG cycle then
-  removes residual periodic structure. If your detector's AI-probability drops
-  sharply as sigma crosses some threshold, it is relying on this cue.
+  peaks from the generator's upsampler) are the most exposed. The spectral stage
+  (FFT magnitude matching plus phase perturbation) is what reshapes those peaks,
+  and together with the rest of the pipeline it carries the collapse. Additive
+  Gaussian noise only partly masks them, and the camera/JPEG stage alone moves
+  the score least. If your detector's AI-probability is already low with the
+  noise stage off (`run_bench --no-noise`) and the fft-only cue moves it most
+  (`python -m bench.ablate --detector <yours>`), it is relying on this cue.
   Measured (2026-12-22, `Organika/sdxl-detector`, 20 diffusiondb subjects, 11
   flagged at baseline, mean p(AI) 0.98): there is **no Gaussian-noise collapse
-  threshold** - the detector is already below 0.5 at sigma = 0 (full preset with
-  noise *off*: mean p 0.98 -> 0.06, 10/11 flipped). Per-cue mean p(AI) over the
+  threshold** - the detector is already below 0.5 with the noise stage off (full
+  `standard` preset, `--no-noise`: mean p 0.980 -> 0.109 over the flagged subset,
+  10/11 flipped). Per-cue mean p(AI) over the
   flagged subset: noise-only 0.55 (5/11 flip), fft-only 0.46 (5/11),
   camera/JPEG-only 0.80 (2/11, the **weakest** cue), full-minus-noise 0.15
   (9/11), full standard 0.005 (11/11). So the collapse is driven by FFT reshaping
@@ -67,21 +71,33 @@ and read the curve. Typical structure to look for:
   under the GLCM/LBP normalization stages when a real-photo reference is
   supplied, and under the camera simulation.
 - **Learned CNN detectors** trained only on clean generator output degrade under
-  the combination (noise + JPEG + camera sim) more than under any single stage.
-  Ablate with single-stage presets to attribute the drop.
+  the combination (spectral reshaping + camera sim/JPEG, with or without noise)
+  more than under any single stage. Ablate with the single-stage configs to
+  attribute the drop: `python -m bench.ablate --detector <yours>`.
 
 ## 2. Which perturbations are cheap to augment against
 
 All of them are cheap to add to a training/augmentation pipeline, which is why a
-robust detector should already include them:
+robust detector should already include them. The per-cue ablation
+(`mechanism.json`, 2026-12-22) sets the priorities: augment each cue on its own
+and in combination, and rank the cues per detector family, because the
+ranking flips between families.
 
-- **Gaussian noise** at a *range* of sigmas spanning the collapse point you
-  measured. Do not augment at a single sigma; augment across the interval.
-- **JPEG recompression** at a range of qualities (the example aggressive preset
-  uses q43-75 over 4 cycles). Chained low-quality JPEG is the single most
-  effective laundering step here and the single most important augmentation.
-- **Camera-pipeline effects**: demosaic round-trips, chromatic aberration,
-  vignette, read/shot noise, mild motion blur.
+- **Spectral reshaping** (FFT magnitude matching, phase jitter). On the primary
+  SDXL detector this is the stage that carries the collapse: FFT alone flips
+  5/11 (mean p(AI) 0.46), and the full-minus-noise ablation flips 9/11. For a
+  frequency-fingerprint head it is the most important augmentation.
+- **Gaussian noise** at a *range* of sigmas, not a single one. It is a partial
+  cue (alone 5/11, mean 0.55), and switching it off moves the `standard` preset
+  by one flip (10/11 vs 11/11), so it belongs in the set but cannot stand in
+  for the spectral stage.
+- **JPEG recompression and camera-pipeline effects** at a range of qualities
+  (the example aggressive preset uses q43-75 over 4 cycles), with demosaic
+  round-trips, chromatic aberration, vignette, read/shot noise and mild motion
+  blur. On the SDXL detector camera/JPEG alone is the weakest single cue (2/11,
+  mean 0.80); on the CLIP-semantic UniversalFakeDetect it is the strongest
+  (5/9), and adding FFT on top cancels it (0/9). Include it, and measure where
+  it ranks for your detector family before weighting it.
 
 ## 3. What a hardened detector retrains with
 
@@ -90,10 +106,13 @@ Concretely, for the next training run:
 1. **Frequency-domain augmentation.** Train on spectra after random high-pass
    perturbation and phase jitter so the classifier cannot depend on a brittle
    periodic peak surviving intact.
-2. **Noise + JPEG curriculum.** Add a Gaussian-noise + multi-cycle JPEG
-   augmentation at the sigmas and qualities this tool uses, centred on the
-   collapse point you measured. Reserve a held-out "post-laundering" validation
-   split so you can see the robustness gap close.
+2. **Per-cue combination curriculum.** Add the spectral, camera/JPEG and noise
+   stages as augmentations at the settings this tool uses, singly and in the
+   combinations the ablation shows working together (for the SDXL head,
+   spectral + camera/JPEG: the full-minus-noise ablation flips 9/11). Weight
+   it toward the cue combination that collapses your detector family, not
+   toward noise. Reserve a held-out "post-laundering" validation split so you
+   can see the robustness gap close.
 3. **Ensembling across cues.** A detector that fuses a frequency head, a
    learned-texture head, and a spatial-artifact head is harder to collapse with a
    single perturbation axis than any one head alone. Measure each head

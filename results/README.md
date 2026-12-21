@@ -14,8 +14,16 @@ Runs committed:
   snapshot; N=4, keyless anonymous cap, no controls). Previously "not conducted".
 
 Do not hand-enter numbers into this directory or the README. Every value must
-come from a runner (`eval/run_eval.py` or `bench/run_bench.py`) and must arrive
-with its `results.json` so it can be reproduced and dated.
+come from a runner (`eval/run_eval.py`, `bench/run_bench.py`, or
+`bench/ablate.py` for `mechanism.json`) and must arrive with its result file so
+it can be reproduced and dated.
+
+Ablation and preset runs are not interchangeable. The per-cue `full_no_noise`
+row in `open-organika-sdxl-detector-20261222/mechanism.json` (9/11) and the
+`--no-noise` preset run in `open-organika-sdxl-detector-standard-nonoise-20261222/`
+(10/11) use the same pipeline settings and differ only in the final save format:
+`bench/ablate.py` writes PNG, the preset runs end on a JPEG save. They are not
+two measurements of one thing.
 
 ## Layout (one subdirectory per run)
 

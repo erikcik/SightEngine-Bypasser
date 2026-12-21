@@ -5,7 +5,7 @@ description: >-
   Gaussian sensor noise at sigma = 0.02 (fraction of 255). This is the mid
   setting used for the figures in results/.
 
-# Primary independent variable: Gaussian noise standard deviation (fraction of 255).
+# Swept, not dominant: Gaussian noise standard deviation (fraction of 255).
 noise_sigma: 0.02
 seed: 1
 
