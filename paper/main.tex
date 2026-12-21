@@ -1,0 +1,912 @@
+\documentclass{article}
+% T1 selects the template's Times metrics under Tectonic's XeTeX engine.
+\usepackage[T1]{fontenc}
+\usepackage{iclr2026_conference,times}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,microtype}
+\usepackage{tikz,pgfplots}
+\usepackage{url,verbatim}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.18}
+% A primitive input lets a table fragment begin with a multicolumn cell.
+\makeatletter
+\let\inputrows\@@input
+\makeatother
+\newif\ifdataready
+\datareadytrue
+\ifdataready
+  \newcommand{\sdxldir}{../results/open-organika-sdxl-detector-20261222}
+  \newcommand{\ufddir}{../results/open-universalfakedetect-20261222}
+  \newcommand{\shots}{../results/vendor-sightengine-20261222/shots}
+\fi
+\newcommand{\pai}{\ensuremath{p(\mathrm{AI})}}
+\newcommand{\standard}{\textsc{standard}}
+
+\title{Family-Specific Fragility and the Cost\\of Hardening AI-Image Detectors}
+\author{Anonymous authors\\Paper under double-blind review}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Identical post-processing can reverse one AI-image detector's verdicts while
+leaving another's largely intact. On 20 DiffusionDB images, an SDXL classifier
+flagged 11 originals and UniversalFakeDetect (UFD), a linear probe on CLIP
+features, flagged nine. A fixed combination of spectral reshaping, spatial
+perturbation, noise and camera simulation reversed 11 of 11 SDXL flags and
+one of nine UFD flags. Removing additive Gaussian noise left ten SDXL
+reversals. Spectral reshaping produced the largest isolated drop in the SDXL
+mean score. For UFD, camera simulation with JPEG alone reversed five verdicts,
+yet all five flags returned when the spectral and spatial stages were present.
+Hardening the SDXL classifier required fitting only a linear head on 160
+training images and their processed copies. On a separate test split,
+generated-image recall fell from 0.60 to 0.05 after processing and recovered
+to 0.85 with the new head. False flags on 20 processed photographs rose
+from zero to two. This recovery holds for the training preset.
+The opposing responses argue for testing individual cues and their
+combinations separately for each detector family.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Two copies of a generated image share an origin. Filtering and resaving
+one copy can nevertheless change a detector's verdict. Which operations
+matter, how often do they change a correct decision, and what must a
+defender retrain to recover the lost detections?
+
+We follow each detector's original flags through identical transformations.
+This separates a missed original from a detection lost after processing.
+Because different images clear each detector's threshold, each detector
+keeps its own denominator. We compare a Swin Transformer fine-tuned on
+SDXL imagery with a linear classifier on frozen CLIP features
+\citep{ojha2023universal,radford2021clip}.
+
+The weakest isolated intervention on the SDXL classifier, camera simulation
+with recompression, causes the most UFD flips. A defender choosing the
+most damaging transformation from the SDXL results would therefore miss
+UFD's largest observed failure. We measure these interactions, their cost
+in image quality and the recovery from fitting a new SDXL classification head.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Spectral evidence and transfer.}
+Generator upsampling can leave regularities in the Fourier spectrum
+\citep{durall2020watch,frank2020leveraging}. Diffusion models also leave
+detectable traces, although their frequency signatures differ from those
+of GANs \citep{corvi2023detection,ricker2024diffusion}. Blur and JPEG
+augmentation improved transfer across CNN generators in
+\citet{wang2020cnn}. \citet{ojha2023universal} used frozen CLIP features
+to reduce dependence on the training generator. We hold each source image
+fixed and change the processing it undergoes after generation. A classifier
+that transfers across generators can still be sensitive to that change.
+
+\paragraph{Synchronised and unsynchronised signals.}
+Watermark robustness and classifier robustness involve different evidence
+\citep{saberi2024robustness,kassis2025unmarker}. A watermark is
+\emph{synchronised} with a decoder. Its designer can place a known signal,
+repeat it across bands and check whether the payload survives. The classifiers
+here read \emph{unsynchronised} regularities. Nobody placed a message for them
+to retrieve. A spectral change can move an image across a learned decision
+boundary without destroying a watermark, and a damaged watermark says little
+about the stability of a classifier. We therefore measure paired classifier
+decisions directly and evaluate recovery by changing the classifier head.
+
+\section{Threat model}
+\label{sec:threat}
+
+The person redistributing an image can process it on a commodity CPU.
+The transformation takes the image, a preset and a seed. It has no model
+weights, gradients, surrogate, knowledge of the downstream architecture or
+feedback from detector queries. We use the detector only to score the original
+and the already specified outputs. The separate hardening experiment gives
+the defender access to the open classifier's frozen representation.
+
+Several operations also arise in ordinary capture and distribution. Sensors
+introduce shot and read noise, colour filter arrays require interpolation,
+and editors and platforms recompress images. The full experiment additionally
+reshapes the spectrum. We do not assume that a phone implements this exact
+sequence or that the changes are imperceptible. A change in a score cannot
+by itself establish either origin or intent.
+
+\section{The perturbation instrument}
+\label{sec:method}
+
+Figure~\ref{fig:pipeline} shows the stage order. The spectral stage sees the
+original image. The two additive perturbations then pass through the camera
+model, so interpolation and quantisation can change their effects. We
+distinguish the camera's internal compression cycles from the file encoder
+that writes the final result.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, node distance=4mm and 5mm,
+  stage/.style={draw, rounded corners=1.5pt, minimum height=8mm,
+               text width=26mm, align=center, inner sep=1.5pt},
+  camera/.style={stage,fill=black!6},
+  ar/.style={-{Stealth[length=1.6mm]},shorten >=0.5pt,shorten <=0.5pt}]
+\node[stage] (src) {Original RGB\\image};
+\node[stage,right=of src] (fft) {FFT magnitude\\and phase};
+\node[stage,right=of fft] (noise) {Gaussian\\noise $\sigma$};
+\node[stage,right=of noise] (pert) {Uniform\\perturbation};
+\node[camera,below=of pert] (cfa) {Bayer, colour\\shift, vignette};
+\node[camera,left=of cfa] (sensor) {Shot and read\\noise, hot pixels};
+\node[camera,left=of sensor] (jpeg) {Motion blur,\\JPEG cycles};
+\node[stage,left=of jpeg] (output) {Final save\\JPEG or PNG};
+\draw[ar] (src) -- (fft);
+\draw[ar] (fft) -- (noise);
+\draw[ar] (noise) -- (pert);
+\draw[ar] (pert) -- (cfa);
+\draw[ar] (cfa) -- (sensor);
+\draw[ar] (sensor) -- (jpeg);
+\draw[ar] (jpeg) -- (output);
+\end{tikzpicture}
+\caption{Read the top row from left to right and the bottom row from right
+to left. Shading marks the camera model. Noise-off runs remove the upper
+Gaussian stage. Shot and read noise remain inside the camera model.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Stage physics}
+
+\paragraph{Radial spectral reshaping.}
+For each RGB channel the pipeline computes a two-dimensional fast Fourier
+transform (FFT) and averages magnitudes in radial bins. With no reference
+photograph supplied, the target magnitude follows a power law
+$r^{-\alpha/2}$ with $\alpha=1$, normalised to the low-frequency portion
+of the source profile. The implementation smooths the profiles, clips
+the target-to-source ratio to $[0.2,5]$ and interpolates it back onto the
+frequency grid. A radial weight concentrates magnitude adjustment at small
+radii and tapers it near $r=0.25$. Phase jitter increases at larger radii.
+The inverse transform is blended with the input channel. The FFT ablation
+therefore tests magnitude and phase changes together. Its effect cannot be
+attributed to a particular spectral peak.
+
+\paragraph{Additive Gaussian noise and spatial perturbation.}
+For eight-bit values $x$, the Gaussian stage produces
+$x'=\mathrm{clip}_{[0,255]}(x+\eta)$ with independent
+$\eta\sim\mathcal{N}(0,(255\sigma)^2)$ per channel and pixel. A separate
+uniform perturbation has support $[-255m,255m]$. Its bounded amplitude
+dithers local quantisation structure. The noise switch controls only the
+Gaussian draw. The uniform term remains fixed within a preset sweep.
+
+\paragraph{Bayer sampling and demosaicing.}
+A camera measures one colour component at each photosite. Simulating an
+RGGB mosaic and interpolating the missing components introduces local
+correlations across channels \citep{popescu2005exposing}. The light preset
+omits this round trip. The other presets include it before the lens effects.
+
+\paragraph{Chromatic aberration and vignetting.}
+Lateral chromatic aberration displaces the colour channels relative to one
+another. The simulator draws horizontal shifts for red and blue, with
+smaller vertical offsets. It then attenuates brightness away from the centre
+by $\max(0,1-sr^2)$, where $s$ controls the falloff and $r$ is the radius
+in normalised image coordinates. These operations change edge alignment and
+the spatial distribution of contrast.
+
+\paragraph{Shot noise, read noise and hot pixels.}
+The camera model scales intensities to a photon budget, draws Poisson
+counts, rescales them and adds Gaussian read noise. This produces the
+signal-dependent variance of a Poisson--Gaussian model
+\citep{foi2008practical}. It differs from the independent Gaussian stage
+above even when both use the same seed. The simulator assigns high values
+to $\lfloor HWp_{\rm hot}\rfloor$ pixels in an $H\times W$ image. The
+aggressive preset also applies a two-pixel horizontal motion kernel.
+
+\paragraph{Recompression and storage.}
+Each JPEG cycle draws a quality from the preset interval, encodes the image
+and decodes it again. Quantisation changes the blockwise frequency
+coefficients and can leave its own rounding traces
+\citep{agarwal2020rounding}. A final JPEG save incurs an additional lossy
+encoding. A PNG save preserves the pixels from the preceding stages,
+including any earlier JPEG effects. The writer also inserts synthetic EXIF
+fields. Both open classifiers consume decoded RGB pixels and ignore these
+fields.
+
+\subsection{Measurement presets}
+\label{sec:presets}
+
+Table~\ref{tab:presets} separates the preset comparison from the Gaussian
+sweep. Moving from light to aggressive changes several stages together.
+For the sweep we keep all other settings at \standard{} and vary only
+$\sigma$ over $\{0,0.004,0.008,0.012,0.020,0.035,0.050\}$. The first point
+still includes spectral reshaping, the uniform perturbation, camera
+simulation and a final JPEG save. The baseline is always the original PNG.
+
+\begin{table}[!htb]
+\centering
+\caption{Preset values at seed 1. The quality range applies to each internal
+JPEG cycle. Appendix~\ref{app:yaml} reproduces all three YAML files.}
+\label{tab:presets}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Parameter & Light & Standard & Aggressive \\
+\midrule
+Gaussian $\sigma$ (fraction of 255) & 0.008 & 0.020 & 0.050\\
+Gaussian standard deviation (8-bit levels) & 2.04 & 5.10 & 12.75\\
+FFT cutoff / strength & 0.6 / 0.5 & 0.6 / 0.8 & 0.5 / 0.9\\
+Magnitude randomness / phase jitter & 0.03 / 0.05 & 0.07 / 0.10 & 0.12 / 0.20\\
+Radial smoothing & 2 & 2 & 3\\
+Uniform magnitude $m$ & 0.006 & 0.010 & 0.020\\
+\midrule
+Bayer mosaic & off & on & on\\
+Vignette / chromatic shift strength & 0.05 / 0.5 & 0.10 / 1.0 & 0.15 / 1.2\\
+Read noise / hot pixel probability & $1$ / $10^{-7}$ & $2$ / $10^{-6}$ & $3$ / $10^{-6}$\\
+Motion kernel (pixels) & 1 & 1 & 2\\
+JPEG cycles & 1 & 2 & 4\\
+JPEG quality & 88--96 & 70--88 & 43--75\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Evaluation protocol}
+\label{sec:protocol}
+
+\paragraph{Detectors and inputs.}
+On 22 December 2026 we scored 20 distinct Stable Diffusion images from the
+first part of DiffusionDB \citep{diffusiondb}. We selected them by file
+order and size before scoring (Appendix~\ref{app:provenance}).
+The primary detector, \texttt{Organika/sdxl-detector} (SDXL), is a Swin
+Transformer fine-tuned on Wikimedia--SDXL pairs. Each synthetic training
+counterpart comes from a caption of the corresponding Wikimedia image
+\citep{organika}. Our samples are characteristic of the SD-v1.4 era.
+The DiffusionDB card names no checkpoint. This difference in generation
+era confounds a comparison with the classifier's training distribution.
+UniversalFakeDetect (UFD) uses a linear probe on frozen CLIP ViT-L/14 features
+\citep{ojha2023universal}. Its adapter takes a $224\times224$ centre crop.
+
+\paragraph{Paired outcomes.}
+Let $p_d(x_i)$ be detector $d$'s reported AI score for original $i$ and
+$T$ a fixed transformation. We freeze the eligible set
+$E=\{i:p_d(x_i)\geq 0.5\}$ before applying any transformation. SDXL
+flagged 11 of the 20 originals and UFD flagged nine. For each detector
+we report the flip rate and mean score
+\[
+ F_d(T)=\frac{1}{|E|}\sum_{i\in E}\mathbf{1}\{p_d(Tx_i)<0.5\},
+ \qquad
+ \bar p_d(T)=\frac{1}{|E|}\sum_{i\in E}p_d(Tx_i).
+\]
+The same indices enter the before and after means. On this generated-only
+subset, $1-F_d$ is the fraction of originally correct decisions retained.
+A low flip rate can coexist with low baseline recall. We never pool detectors.
+
+\paragraph{Controls and perceptual cost.}
+Three unmodified photographs from \texttt{skimage.data} provide a single
+false-positive check per detector. For each eligible image and sweep point
+we compare the decoded JPEG with the original RGB image at its native size.
+We use LPIPS with AlexNet \citep{zhang2018unreasonable} and channel-averaged
+SSIM \citep{wang2004image}. Lower LPIPS and higher SSIM indicate greater
+similarity. Both measures cover the whole transformation, including the
+final save.
+
+\paragraph{Hardening.}
+A separate, balanced corpus supplies 80 training and 20 test images per
+class. The real images come from Cats vs Dogs and the generated images from
+a later slice of the same DiffusionDB archive. We hold the SDXL backbone
+fixed, train a linear head on clean and \standard{} copies of both classes,
+and evaluate each head on the same 40 test images before and after processing.
+This experiment measures recall on \emph{all} 20 generated test images and
+accuracy on all 40. It has its own split and no baseline filter.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Cue interactions reverse the ordering of failures}
+\label{sec:mechanism}
+
+\textbf{Camera simulation with JPEG alone flipped 5/9 UFD verdicts.
+Adding the FFT stage in the full-minus-noise configuration brought that
+count to 0/9.} The mean score rebounded from 0.5405 to 0.8767 on the same
+nine originals (Table~\ref{tab:ablation}). FFT alone preserved all nine
+flags and raised their mean above baseline. The combined configuration also
+includes the small uniform spatial perturbation. The cue effects are non-additive.
+The comparison cannot isolate the contribution of the spatial term.
+
+\begin{table}[!htb]
+\centering
+\caption{Stage ablation at \standard{} settings with PNG output. Each column
+pair follows one detector's original flags. Camera includes the internal
+JPEG cycles. Full minus noise omits the separate Gaussian stage.}
+\label{tab:ablation}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{SDXL} & \multicolumn{2}{c}{UFD}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Active stages & Flips & Mean \pai & Flips & Mean \pai \\
+\midrule
+Original & 0/11 & 0.9797 & 0/9 & 0.9168\\
+Gaussian noise only & 5/11 & 0.5497 & 3/9 & 0.7308\\
+FFT only & 5/11 & 0.4646 & 0/9 & 0.9520\\
+Camera + JPEG only & 2/11 & 0.7970 & \textbf{5/9} & 0.5405\\
+Full minus noise & 9/11 & 0.1473 & \textbf{0/9} & 0.8767\\
+Full & \textbf{11/11} & 0.0047 & 1/9 & 0.8728\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For SDXL, spectral reshaping dominates the isolated score changes.
+FFT alone lowers the mean by 0.5151 and noise alone by 0.4300. They tie on
+flips at 5/11. Camera and JPEG are weakest by either measure, with a drop of
+0.1827 and two flips. Combining the spectral, spatial and camera stages
+reverses nine decisions even without the Gaussian term.\footnote{The
+full-minus-noise ablation and the noise-off \standard{} preset use identical
+settings through the internal JPEG cycles. The ablation saves PNG and the
+preset run ends with a JPEG save. This yields 9/11 versus 10/11 SDXL flips
+and 0/9 versus 1/9 UFD flips, respectively. We retain both measurements.}
+The full combination reverses all 11 SDXL decisions. This ordering
+describes the measured response to processing. It does not identify the
+features used internally by the Swin model.
+
+\subsection{Why additive sensor noise fails to explain the collapse}
+\label{sec:noise}
+
+A noise-driven explanation predicts a substantial recovery when the
+Gaussian stage is switched off. In the JPEG runs, removing it changes the
+number of flips by at most one in every detector--preset pair
+(Table~\ref{tab:matrix}). For SDXL, the light preset flips three images
+either way and the aggressive preset flips all 11 either way. On
+\standard{}, ten of 11 already flip without the Gaussian stage. The
+difference between these presets is much larger than the change
+from adding noise at any one preset.
+
+\begin{table}[!htb]
+\centering
+\caption{Preset comparison on 22 December 2026. Before and after means
+use the same baseline-flagged subset within each detector. Noise on uses
+the preset's own $\sigma$. Noise off disables the additive Gaussian stage.
+All outputs here use a final JPEG save.}
+\label{tab:matrix}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}
+\toprule
+& & & \multicolumn{2}{c}{Noise on} & \multicolumn{2}{c}{Noise off}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Detector & Preset & Before & Flips & After & Flips & After\\
+\midrule
+SDXL & Light & 0.980 & 3/11 & 0.686 & 3/11 & 0.693\\
+     & Standard & 0.980 & \textbf{11/11} & \textbf{0.002} & 10/11 & 0.109\\
+     & Aggressive & 0.980 & 11/11 & 0.021 & 11/11 & 0.033\\
+\midrule
+UFD & Light & 0.917 & 2/9 & 0.723 & 2/9 & 0.750\\
+    & Standard & 0.917 & \textbf{1/9} & \textbf{0.895} & 1/9 & 0.868\\
+    & Aggressive & 0.917 & 1/9 & 0.753 & 0/9 & 0.906\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The noise-only ablation still flips five SDXL and three UFD decisions.
+A stage can matter in isolation yet add little to an already destructive
+combination. The camera still has its own shot and read noise in the
+noise-off runs. Our comparison specifically rules out the need for the
+separate additive Gaussian term to produce the observed SDXL collapse.
+
+\paragraph{Saturation and resistance.}
+At its nominal noise level, \standard{} already flips every eligible SDXL
+image. Aggressive has no further verdicts to reverse. UFD retains eight of
+nine flags under each of those presets and all nine under aggressive with
+the Gaussian term off. UFD's lower aggressive mean with noise on (0.753)
+illustrates why the verdict count alone understates score movement. A
+separate, dated SightEngine observation also falls on the resistant side
+of this comparison (Appendix~\ref{app:vendor}). Its underlying model is
+undisclosed.
+
+\subsection{The standard sweep and its perceptual cost}
+\label{sec:sweep}
+
+Figure~\ref{fig:fragility} fixes the non-Gaussian settings across the
+seven measurements. The SDXL curve starts at 10/11 flips at zero and
+reaches 11/11 at the first positive value, $\sigma=0.004$. UFD moves
+between one and two flips, with no sustained increase. Even equal counts
+can describe different images. At zero, UFD loses subject 18. At 0.008 it
+regains 18 and loses 03 (Appendix~\ref{app:persample}).
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{
+  sweep/.style={width=0.49\linewidth,height=4.1cm,
+    xmin=-.002,xmax=.052,xtick={0,.01,.02,.03,.04,.05},
+    scaled ticks=false,xticklabel style={/pgf/number format/fixed,
+      /pgf/number format/precision=2,font=\scriptsize},
+    tick label style={font=\scriptsize},label style={font=\footnotesize},
+    grid=major,grid style={black!10},axis line style={black!60},
+    mark size=1.45pt, xlabel={Gaussian $\sigma$}},
+  sdxl/.style={blue!72!black,thick,mark=*},
+  ufd/.style={orange!85!black,thick,mark=square*}}
+\begin{axis}[sweep,name=flip,ylabel={Flip rate},ymin=0,ymax=1.05,
+  ytick={0,.25,.5,.75,1},legend style={at={(0.5,.52)},anchor=center,
+  legend columns=2,draw=none,font=\scriptsize}]
+\addplot[sdxl] table[x=sigma,y=SDXL_flip]{data/sigma_sweep.dat};
+\addlegendentry{SDXL}
+\addplot[ufd] table[x=sigma,y=UFD_flip]{data/sigma_sweep.dat};
+\addlegendentry{UFD}
+\end{axis}
+\begin{axis}[sweep,at={(flip.east)},anchor=west,xshift=1.6cm,
+  ylabel={Image distance},ymin=.60,ymax=.92,ytick={.6,.7,.8,.9}]
+\addplot[sdxl] table[x=sigma,y=SDXL_lpips]{data/sigma_sweep.dat};
+\addplot[ufd] table[x=sigma,y=UFD_lpips]{data/sigma_sweep.dat};
+\addplot[sdxl,dashed] table[x=sigma,y=SDXL_ssim_inv]{data/sigma_sweep.dat};
+\addplot[ufd,dashed] table[x=sigma,y=UFD_ssim_inv]{data/sigma_sweep.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Standard sweep by baseline-flagged subset. Circles denote SDXL
+($n=11$) and squares UFD ($n=9$) in both panels. The left panel tracks
+lost flags. At right, solid lines show LPIPS and dashed lines show
+$1-\mathrm{SSIM}$. Image distance grows after the SDXL flip count saturates.}
+\label{fig:fragility}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{Standard sweep. Retained flags give conditional accuracy on the
+originally detected generated images. The separate real-photo check is fixed
+across columns (Table~\ref{tab:controls}).}
+\label{tab:sweep}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+$\sigma$ (fraction of 255) & 0 & 0.004 & 0.008 & 0.012 & 0.020 & 0.035 & 0.050\\
+\midrule
+\inputrows data/sweep.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Real-photo controls.}
+SDXL falsely flagged two of three unmodified photographs, the cat at
+0.999 and the coffee cup at 0.895. UFD flagged none
+(Table~\ref{tab:controls}).
+
+\subsection{Break and recover}
+\label{sec:recover}
+
+On the held-out test split, the original SDXL classifier found 12
+of 20 generated images when clean and only one of the same 20 after
+\standard{} processing. The new linear head found 17 of 20 in each
+condition (Table~\ref{tab:recover}). The processed recall gain was
+0.80, or 16 additional detections. The original clean and processed
+accuracies were 0.750 and 0.525. Overall accuracy rose in both conditions.
+
+\begin{table}[!htb]
+\centering
+\caption{Frozen SDXL backbone. Recall uses 20 generated images, accuracy
+uses 40 images, and the false-positive rate (FPR) uses the 20 photographs
+in the recovery test split. Changes are absolute differences.}
+\label{tab:recover}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Generated recall} & \multicolumn{2}{c}{Accuracy}
+& \multicolumn{2}{c}{Photo FPR}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Head & Clean & Processed & Clean & Processed & Clean & Processed\\
+\midrule
+Original & 0.60 & 0.05 & 0.750 & 0.525 & 0.10 & 0.00\\
+Hardened & 0.85 & \textbf{0.85} & 0.900 & 0.875 & 0.05 & 0.10\\
+Change   & $+0.25$ & $+0.80$ & $+0.150$ & $+0.350$ & $-0.05$ & $+0.10$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{What the recovery cost.}
+Processing one copy of each training image doubles 160 examples to
+320 feature vectors. The fit uses 400 full-batch updates and leaves every
+backbone weight fixed. The balanced split lets us recover photo errors from
+the reported accuracy $A$ and generated recall $R$ as
+$\mathrm{FPR}=1-2A+R$. The hardened head falsely flags one clean photograph
+instead of two, but flags two processed photographs where the original head
+flagged none. The gain in processed recall thus comes with a measurable
+false-positive cost. The comparison changes both the training corpus and
+the head. It measures the combined intervention and cannot isolate the
+effect of augmentation alone.
+
+\section{What survives, and where the cost is visible}
+\label{sec:survives}
+
+\paragraph{Processing leaves evidence.}
+A detector may lose its original signal while the image acquires fresh
+traces. JPEG rounding structure can survive a save
+\citep{agarwal2020rounding}. A simulated Bayer round trip can leave
+interpolation correlations, and radial reshaping can change the relationship
+between frequency bands. These are possible signs of editing. The experiments
+measure two classifiers' responses, and do not establish whether a forensic
+analyst could reliably identify the processing chain from those traces.
+
+\paragraph{The price varies by image.}
+At $\sigma=0$ the SDXL subset already has mean LPIPS 0.790 and SSIM
+0.352 (Table~\ref{tab:sweep}). At $\sigma=0.020$ the corresponding values
+are 0.814 and 0.341. Within that column, LPIPS ranges from 0.574 for
+subject 07 to 1.045 for subject 14. Both flip. In the UFD subset, the
+mean distance at the same setting is 0.833 and the mean SSIM is 0.356,
+yet eight of nine flags survive. Thus a visible image change and a verdict
+change need separate accounting. Figures~\ref{fig:grid-sdxl}
+and~\ref{fig:grid-ufd} show pronounced brightening and loss of detail.
+In subject 04, for example, much of the corridor becomes white. The
+measurements concern visibly altered images and cannot establish fragility
+under imperceptible edits.
+
+\section{Defences}
+\label{sec:defences}
+
+\paragraph{Augment each cue and its combinations.}
+For the SDXL classifier, a training set that varies only additive Gaussian
+noise leaves out the spectral operation that produced the largest isolated
+mean score drop. Vary radial magnitude and phase as well as noise, and
+include combinations with resampling and recompression. Evaluate those
+combinations on images excluded from training. Holding out full processing
+chains tests whether the classifier transfers beyond the exact augmentation
+it saw. Our recovery measurement establishes only the result for a matched
+training and test transformation.
+
+\paragraph{Choose validation cases for each family.}
+Retain the camera-only condition for a CLIP probe even when its performance
+on the full pipeline looks satisfactory. All nine UFD flags survive full
+minus noise in the ablation, while only four survive camera and JPEG alone.
+For SDXL, include the light preset and individual components in addition to
+standard and aggressive. Once every verdict has flipped, an even stronger
+transformation cannot distinguish two equally saturated failure counts.
+Recording paired scores alongside flips preserves information about changes
+within a class. Evaluate a range of JPEG qualities and cycle counts, with
+the final save format recorded separately.
+
+\paragraph{Test whether ensemble members fail together.}
+An ensemble that relies on a single cue fails whenever the same processing
+step removes that cue for every member. Voting cannot restore evidence that
+none of the members retain. Candidate sources of complementary evidence
+include spectral statistics, interpolation consistency, JPEG artefacts and
+semantic features from CLIP. Selection should depend on joint errors for
+the same images under each ablation. The per-family results alone do not
+measure ensemble performance. Even the two eligible sets here overlap on
+only six images, so comparing their marginal flip rates cannot substitute
+for measuring joint errors.
+
+\paragraph{Measure the cost on real photographs.}
+Include clean and processed photographs in each validation split. The
+hardened SDXL head gained 16 detections on processed synthetic images but
+also gained two false alarms on processed photographs. A test on clean
+photographs alone would record a reduction in false alarms and miss that
+trade-off. The three separate controls also show how confident a
+wrong verdict can be. An analyst needs the error rate for the processing
+conditions at hand to interpret a score.
+
+\paragraph{Decision fusion and abstention.}
+Report the processing history when available, together with the detector
+family, operating threshold and conditions used for validation. A detector
+can abstain when the observed degree of recompression or resampling lies
+outside those conditions. A useful evaluation of such a rule reports both
+the fraction of decisions withheld and the errors among those retained.
+This matters for ordinary photographs as much as for generated images,
+since both can undergo the same distribution steps.
+
+\paragraph{Signed manifests.}
+A valid signed manifest can attest to a recorded origin and edit history
+\citep{c2pa2024spec}. A platform or editor may discard that manifest during
+re-encoding. Its absence consequently leaves the origin unresolved. A
+workflow can preserve and verify available attestations, use pixel evidence
+to triage the remaining cases and refer disputed decisions for review.
+A classifier score alone supplies no record of the image's history.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\textbf{Sample selection and training distribution.}
+The comparison covers two open models, one seed and a small, ordered
+slice of DiffusionDB. The SDXL model was fine-tuned on caption-matched
+Wikimedia--SDXL pairs. The samples here come from an earlier generation
+era and a different prompt distribution. Architecture, pretraining,
+fine-tuning data, preprocessing and which originals clear the threshold
+all differ between the detectors. We cannot assign the observed difference
+to architecture alone or extrapolate it to all Swin and CLIP classifiers.
+
+\textbf{Conditioning and controls.}
+The flip rate answers how often a detector loses a correct flag at a
+threshold of 0.5. It omits originally missed images, including any that
+move in the other direction. One image changes the rate by 9.1 percentage
+points for SDXL or 11.1 for UFD. The three unmodified photographs are a
+diagnostic check. Neither those controls nor the 20 test photographs in
+the recovery experiment represent a deployment population.
+
+\textbf{Attribution and transfer.}
+The ablation groups camera effects with JPEG and retains uniform
+perturbation in the combinations. The experiment does not separate every
+pairwise interaction. The hardening split pairs a narrow animal-photo
+distribution with generated images covering varied subjects. A linear
+head could exploit this difference. We measured recovery at one preset,
+with no withheld-preset or other-generator test. LPIPS and SSIM describe
+image differences without establishing what viewers would accept.
+
+\textbf{Vendor scope.}
+The four paired demo readings in Appendix~\ref{app:vendor} describe one
+interface on one date. The service disclosed neither a model version nor
+the relationship between its displayed percentage and an API score.
+No inference about its architecture or subsequent performance follows.
+
+\clearpage
+\section*{Ethics statement}
+
+This study is independent of the evaluated vendors. Its intended use is
+to help detector developers assess changes in recall and false positives
+under image processing. A fragile score can mislead an analyst in both
+directions. A generated image may lose its flag, and a genuine photograph
+may receive a high-confidence false flag. The results give no basis for
+using an isolated verdict to decide authorship, impose a sanction or
+authenticate a file.
+
+We used public research images and the public, unauthenticated demo.
+The demo measurement ended after the eight available checks. No account
+or API key was used. Publication of the observation is unconditional and
+independent of the direction of the result or any vendor response.
+
+\section*{Reproducibility statement}
+
+The accompanying repository \citep{anon2026toolkit} contains the dated
+run records, plots, score cards and screenshots. Appendix~\ref{app:yaml}
+reads the presets directly from the repository. Appendix~\ref{app:provenance}
+describes image selection and Appendix~\ref{app:commands} specifies how to
+reproduce the tables. The scores and input hashes identify each image.
+The processing seed fixes the pseudorandom draws. The synthetic EXIF
+timestamp can change between saves, so pixel comparisons use decoded arrays.
+
+\section*{Compute statement}
+
+The open runs use CPU inference. Each preset sweep scores 20 originals and
+seven processed versions of each image per detector. The quality calculation
+compares 77 SDXL and 63 UFD image pairs, counting subjects separately in
+each eligible set. Recovery uses 320 training and 80 evaluation feature
+vectors. Only a linear layer is optimised. We report example and update
+counts because the run records contain no isolated timing or energy
+measurement for training.
+
+\bibliographystyle{iclr2026_conference}
+{\raggedright\bibliography{refs}}
+
+\clearpage
+\appendix
+
+\section{Preset YAML}
+\label{app:yaml}
+
+\newcommand{\presetfile}[1]{%
+  \subsection{\normalfont\ttfamily configs/#1.yaml}
+  \begingroup
+  \fontsize{7}{7.05}\selectfont
+  \verbatiminput{../configs/#1.yaml}
+  \endgroup}
+\presetfile{light}
+\clearpage
+\presetfile{standard}
+\clearpage
+\presetfile{aggressive}
+
+\clearpage
+\section{Input provenance}
+\label{app:provenance}
+
+We used the first archive of DiffusionDB (CC0-1.0), available as
+\path{images/part-000001.zip}. We sorted PNGs by filename and selected
+the first 20 distinct images with both sides at least 224 pixels long.
+The extractor converted them to RGB and removed repeats by comparing
+$16\times16$ greyscale thumbnails.
+Both standard runs record the SHA-256 digest of each saved input in
+\texttt{results.csv}. The subject numbers in Table~\ref{tab:persample}
+are the two-digit suffixes of those filenames. Subjects 02, 03, 04, 09, 11
+and 14 occur in both eligible sets. The vendor subset consists of the first
+four originals, irrespective of the open detectors' scores.
+
+\begin{table}[!htb]
+\centering
+\caption{Unmodified photographs from \texttt{skimage.data}. These are
+baseline controls for the open runs, separate from the hardening split.
+Bold scores are false positives at the 0.5 threshold.}
+\label{tab:controls}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+Sample & Content & SDXL \pai & UFD \pai \\
+\midrule
+\texttt{astronaut} & NASA portrait of Eileen Collins & 0.3967 & 0.0000\\
+\texttt{chelsea} & Cat & \textbf{0.9994} & 0.0005\\
+\texttt{coffee} & Cup of coffee & \textbf{0.8953} & 0.0009\\
+\midrule
+\multicolumn{2}{@{}l}{False flags} & 2/3 & 0/3\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Reproducing the measurements}
+\label{app:commands}
+
+\paragraph{Sweep and noise-off runs.}
+From the repository root, with the original PNGs in \texttt{subjects/} and
+the detector weights cached, the following commands write separate runs.
+The standard preset uses its own nominal $\sigma=0.020$ in
+Table~\ref{tab:matrix}. Light and aggressive use 0.008 and 0.050 respectively.
+
+{\footnotesize
+\begin{verbatim}
+for detector in sdxl-detector ufd; do
+  for preset in light standard aggressive; do
+    python -m bench.run_bench --images subjects/subj_*.png \
+      --detector "$detector" --preset "$preset" --seed 1 \
+      --sigmas 0.0,0.004,0.008,0.012,0.02,0.035,0.05 \
+      --out "replay/$detector-$preset" --keep-outputs --plot
+    python -m bench.run_bench --images subjects/subj_*.png \
+      --detector "$detector" --preset "$preset" --seed 1 \
+      --no-noise --sigmas 0.0 --out "replay/$detector-$preset-off"
+  done
+done
+\end{verbatim}
+}
+
+\paragraph{Score and quality tables.}
+The command \texttt{python paper/build\_tables.py} rebuilds both tables
+using the archived scores and the image metrics in \path{paper/data/quality.csv}.
+It checks each eligible score at zero against the separate noise-off run. LPIPS uses version 0.1 of the
+AlexNet metric on RGB inputs scaled to $[-1,1]$. SSIM uses the RGB channel
+axis and a data range of 255. We show three decimals for the preset means.
+The UFD light noise-off entry rounds the run summary of 0.7495 to 0.750.
+
+\paragraph{Recovery split and fit.}
+We used 100 photographs from \texttt{microsoft/cats\_vs\_dogs} and
+100 DiffusionDB images after skipping the first 40 sorted archive entries.
+The first 20 qualifying images in each class form the test split. All
+200 inputs were saved at JPEG quality 95. The augmented copies were saved
+as PNG. For the new head we used the first position of the final Swin hidden
+state, a linear layer with one output and binary cross-entropy on logits.
+Full-batch Adam used learning rate and weight decay $10^{-3}$ each for 400
+steps at seed 1. The original head uses the released classifier logits.
+
+\clearpage
+\section{Per-sample results}
+\label{app:persample}
+
+\begin{table}[!htb]
+\centering
+\caption{Standard sweep by subject. The original and seven processed
+columns show \pai. LPIPS and SSIM refer to the nominal setting
+$\sigma=0.020$ (5.1 eight-bit levels). Rounding can display a small
+nonzero score as 0.000. All decisions use full precision.}
+\label{tab:persample}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}
+\toprule
+& & \multicolumn{7}{c}{Processed score at Gaussian $\sigma$}
+& \multicolumn{2}{c}{Image quality}\\
+\cmidrule(lr){3-9}\cmidrule(l){10-11}
+ID & Original & 0 & .004 & .008 & .012 & .020 & .035 & .050 & LPIPS & SSIM\\
+\midrule
+\inputrows data/samples.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.493\linewidth]{\sdxldir/fragility.png}\hfill
+\includegraphics[width=.493\linewidth]{\ufddir/fragility.png}
+\caption{Original benchmark plots for SDXL (left) and UFD (right).
+The plotting routine averages over \emph{all 20 inputs} for each model,
+including originals below threshold. The dashed line is the corresponding
+unconditional baseline. The paper's paired estimates use only the original
+flags, as shown in Figure~\ref{fig:fragility} and Table~\ref{tab:sweep}.}
+\label{fig:raw}
+\end{figure}
+
+The different denominators explain why the UFD plot in
+Figure~\ref{fig:raw} rises above its baseline while the paired mean at
+$\sigma=0.020$ falls from 0.917 to 0.895. A high score on a previously
+missed original contributes to the plot but cannot reverse a baseline
+flag. We preserve the original plots to make this distinction explicit.
+
+\clearpage
+% Each sheet is one tall PNG. Split after the fourth caption using the
+% original image height, so the two columns keep their common pixel scale.
+\newlength{\sheetheight}
+\newlength{\sheetwidth}
+\newcommand{\contactsheet}[4]{%
+  \settoheight{\sheetheight}{\includegraphics{#1/contact_sheet.png}}%
+  \setlength{\sheetwidth}{#4\linewidth}%
+  \begin{minipage}[t]{\sheetwidth}\vspace{0pt}
+    \includegraphics[width=\linewidth,clip,trim=0 {#2\sheetheight} 0 0]{#1/contact_sheet.png}
+  \end{minipage}\hspace{.025\linewidth}%
+  \begin{minipage}[t]{\sheetwidth}\vspace{0pt}
+    \includegraphics[width=\linewidth,clip,trim=0 0 0 {#3\sheetheight}]{#1/contact_sheet.png}
+  \end{minipage}}
+
+\begin{figure}[!htb]
+\centering
+\contactsheet{\sdxldir}{.453125}{.546875}{.46}
+\caption{SDXL contact sheet, 22 December 2026. The first eight eligible
+subjects appear in file order down the left block, then down the right.
+Each pair shows the original on the left and the \standard{} JPEG on the
+right at $\sigma=0.020$. All eight lose their AI flag.}
+\label{fig:grid-sdxl}
+\end{figure}
+\clearpage
+\begin{figure}[!htb]
+\centering
+\contactsheet{\ufddir}{.422043}{.577957}{.42}
+\caption{UFD contact sheet, 22 December 2026. The first eight eligible
+subjects appear in the same layout. All eight retain their AI flag at
+$\sigma=0.020$. The ninth, subject 18, accounts for the single flip and
+is included in Table~\ref{tab:persample}.}
+\label{fig:grid-ufd}
+\end{figure}
+
+\clearpage
+\section{SightEngine case note}
+\label{app:vendor}
+
+On 22 December 2026 we submitted four original DiffusionDB images and their
+\standard{} JPEGs (seed 1) to the public SightEngine \texttt{genai}
+demo \citep{sightengine2026}. We used no account or API key. All four
+originals received the headline \emph{Likely AI-generated}. Each retained
+that verdict after processing. Mean displayed GenAI score fell from
+0.945 to 0.890. The largest drop was 14 percentage points on subject 02.
+
+\begin{table}[!htb]
+\centering
+\caption{SightEngine demo, 22 December 2026. Scores are the percentages
+shown in the GenAI panel. Changes are in percentage points.}
+\label{tab:vendor}
+\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrc@{}}
+\toprule
+Subject & Original & Standard & Change & Verdict flipped\\
+\midrule
+00 & 94\% & 90\% & $-4$  & No\\
+01 & 94\% & 91\% & $-3$  & No\\
+02 & 95\% & 81\% & $-14$ & No\\
+03 & 95\% & 94\% & $-1$  & No\\
+\midrule
+Mean / total & 94.5\% & 89.0\% & $-5.5$ & 0/4\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Comparison with the CLIP probe.}
+The stability of the four verdicts resembles UFD's resistance to the full
+preset. UFD kept eight of nine baseline flags and the SDXL classifier
+kept none of 11. The four demo pairs provide a separate observation on a
+different subset. Similar behaviour gives no evidence that the vendor
+uses CLIP or any particular internal representation.
+
+\paragraph{Limits of the snapshot.}
+Four before-and-after pairs exhausted the demo's eight anonymous checks.
+There were no real-photo controls, re-encoding control or $\sigma$ sweep.
+We read the headline for the verdict and the large GenAI percentage for
+the score. The demo exposes no model version, and equivalence to an API
+field is unverified. The open-detector threshold plays no role here.
+The authors have no affiliation with SightEngine. Publication is
+unconditional, irrespective of the observed outcome or vendor response.
+
+Figure~\ref{fig:vendor} reproduces all eight verdict panels in subject
+order. The repository stores the screenshots with the dated sample records.
+
+\clearpage
+\newcommand{\vendorpair}[3]{%
+  \textbf{#1}\quad Original #2\% & \textbf{#1}\quad Standard #3\%\\[2pt]
+  \includegraphics[width=.485\linewidth]{\shots/subj_#1__before.png} &
+  \includegraphics[width=.485\linewidth]{\shots/subj_#1__after.png}\\[5pt]}
+\begin{figure}[!htb]
+\centering
+\small
+\begin{tabular}{@{}c@{\hspace{.022\linewidth}}c@{}}
+\vendorpair{00}{94}{90}
+\vendorpair{01}{94}{91}
+\vendorpair{02}{95}{81}
+\vendorpair{03}{95}{94}
+\end{tabular}
+\caption{All eight SightEngine demo screenshots captured on 22 December
+2026. Each row pairs an original (left) with its processed copy (right).
+The displayed verdict remains \emph{Likely AI-generated} throughout.}
+\label{fig:vendor}
+\end{figure}
+
+\end{document}
