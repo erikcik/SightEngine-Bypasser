@@ -1,21 +1,22 @@
 # LinkedIn draft
 
-Status (2026-12-21): not ready to post. Fill every `[bracket]` from a committed
-`results/<run>/results.json`. If that run shows no verdict flip, the opening is
-false: rewrite it instead of filling it in. Paste only the text between the rules.
+Status: unposted draft. Numbers are from the 2026-12-22 runs in `results/`; re-read
+them there before posting (see `README.md` in this folder). Paste only the text
+between the rules.
 
 ---
 
-A few cheap, camera-like edits move a commercial AI-image detector's verdict: Gaussian sensor noise, a light spectral nudge, a simulated camera sensor and two JPEG saves. I ran [N] images it flagged as AI-generated through them, and [X] dropped below its 0.5 threshold (standard preset, measured [YYYY-MM-DD]).
+Same image edits, opposite results on two AI-image detectors
 
-Why it likely works: many generators leave a periodic pattern in the frequency spectrum, and pixel classifiers lean on it. The noise and spectral nudge bury that pattern under a camera-like noise floor, and JPEG recompression throws away much of what is left.
+On 2026-12-22 I ran 20 Stable Diffusion images through a camera-like processing preset and scored them with two open detectors. The SDXL-trained classifier collapsed: all 11 images it flagged as AI flipped to "real", mean score 0.98 to 0.002. The CLIP-based detector barely moved (1 of 9 flipped). In a 4-image keyless snapshot, SightEngine's genai model flipped none (mean 94.5% to 89.0%).
 
-If you build detectors, all of these edits are cheap to train on: augment across a range of noise levels and JPEG qualities centred on where your own score collapses, and keep a held-out processed split to watch the gap close.
+Noise is not what does it. With the noise stage off, the SDXL classifier still flips 10 of 11. Spectral reshaping is the strongest single cue; camera simulation plus JPEG is the weakest (2 of 11). The cues also cancel: on the CLIP detector, camera processing alone flips 5 of 9, and adding the spectral stage brings that to 0.
 
-Limits: one vendor, one date, and the number will drift when the model is retrained. It is pixel evidence only and does not touch provenance. A C2PA signature isn't in the pixels, so nothing here can forge one; re-encoding can only strip a manifest, leaving no credential. A pixel score belongs beside a C2PA check, not in place of one.
+For detector builders: augment per cue and test per detector family. A model that leans on one cue is not a defence. The fix works: a retrained head lifted recall on processed fakes from 0.05 to 0.85.
 
-Education-only robustness research, written for detector authors: https://github.com/erikcik/SightEngine-Bypasser
+Limits: one date, two open detectors, four vendor images, no vendor API key, and the SDXL classifier also calls 2 of 3 real photos AI. None of this touches C2PA signatures. Education-only research:
+https://github.com/erikcik/SightEngine-Bypasser
 
-#ComputerVision #MediaForensics #ContentAuthenticity #C2PA
+#ComputerVision #MediaForensics #AIDetection #C2PA
 
 ---

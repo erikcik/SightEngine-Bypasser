@@ -1,18 +1,17 @@
 # X drafts
 
-Status (2026-12-21): variant 1 is not ready to post until its `[brackets]` are
-filled from a committed `results/<run>/results.json`. Variants 2 and 3 carry no
-measured number. Each is under 280 characters with the link counted as 23 (X
-shortens every URL to that length).
+Status: unposted drafts. Numbers are from the 2026-12-22 runs in `results/`; re-read
+them there before posting (see `README.md` in this folder). Each is under 280
+characters with the link counted as 23 (X shortens every URL to that length).
 
-## 1. The finding
+## 1. The split
 
-Cheap camera-like edits (noise, a spectral nudge, sensor simulation, two JPEG saves) pushed [X] of [N] images a commercial detector flagged as AI below its 0.5 threshold (one vendor, [YYYY-MM-DD]). Pixel evidence only. Education-only benchmark: https://github.com/erikcik/SightEngine-Bypasser
+2026-12-22: one camera-like preset flipped 11/11 AI-flagged images on an SDXL-trained detector (0.98 to 0.002), 1/9 on a CLIP-based one, and 0/4 on SightEngine's genai (keyless snapshot, 94.5% to 89.0%). Education-only: https://github.com/erikcik/SightEngine-Bypasser
 
 ## 2. The defender takeaway
 
-If you build an AI-image detector: sensor noise and JPEG recompression are cheap to train on, so train on them. Augment across a range centred on where your score collapses, and don't let one frequency cue decide. Education-only sweep harness: https://github.com/erikcik/SightEngine-Bypasser
+If you build AI-image detectors, augment per cue and test per family. On 2026-12-22 noise barely mattered (10/11 flips with it off), spectral reshaping did most, and a retrained head lifted recall on processed fakes from 0.05 to 0.85. https://github.com/erikcik/SightEngine-Bypasser
 
 ## 3. The C2PA distinction
 
-Pixel detectors and C2PA answer different questions. Noise and JPEG saves can move a classifier's score but can't forge a C2PA signature, which isn't in the pixels; stripping a manifest only leaves no credential. Check both. Education-only benchmark: https://github.com/erikcik/SightEngine-Bypasser
+Pixel forensics and C2PA answer different questions. On 2026-12-22 processing took one open detector from 0.98 to 0.002, but it can't forge a C2PA signature, which isn't in the pixels; re-encoding only strips the manifest. Check both. https://github.com/erikcik/SightEngine-Bypasser
