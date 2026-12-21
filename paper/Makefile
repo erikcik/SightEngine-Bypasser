@@ -1,8 +1,8 @@
 PAPER = main
-RUNS = ../results/open-organika-sdxl-detector-20261222 ../results/open-universalfakedetect-20261222
+RUNS = ../results/open-organika-sdxl-detector-20261223 ../results/open-universalfakedetect-20261223
 IMAGES = $(foreach run,$(RUNS),$(run)/fragility.png $(run)/contact_sheet.png) \
-         $(wildcard ../results/vendor-sightengine-20261222/shots/*.png)
-INPUTS = data/sweep.tex data/samples.tex data/sigma_sweep.dat \
+         $(wildcard ../results/vendor-sightengine-20261223/shots/*.png)
+INPUTS = data/matrix.tex data/sweep.tex data/samples.tex data/sigma_sweep.dat \
          ../configs/light.yaml ../configs/standard.yaml ../configs/aggressive.yaml
 
 .PHONY: all clean distclean

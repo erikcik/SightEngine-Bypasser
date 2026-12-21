@@ -1,4 +1,4 @@
-"""Recompute image metrics offline from the archived standard sweep JPEGs."""
+"""Check the archived quality record against the standard sweep JPEGs offline."""
 import csv
 import hashlib
 import json
@@ -13,7 +13,7 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
-RUNS = {"SDXL": "organika-sdxl-detector", "UFD": "universalfakedetect"}
+QUALITY = RESULTS / "quality-20261223" / "quality.json"
 
 
 def rgb(path):
@@ -31,33 +31,30 @@ def measure(subjects):
     if not weights.is_file():
         raise FileNotFoundError("This offline calculation requires " + str(weights))
     model = lpips.LPIPS(net="alex", version="0.1").cpu().eval()
-    for detector, name in RUNS.items():
-        run = RESULTS / f"open-{name}-20261222"
-        scores = json.loads((run / "results.json").read_text())
-        with (run / "results.csv").open() as stream:
-            hashes = {r["sample"]: r["sha256"] for r in csv.DictReader(stream)}
-        for sample in scores["samples"]:
-            if sample["baseline"] < scores["threshold"]:
-                continue
-            source = subjects / Path(sample["image"]).name
-            if hashlib.sha256(source.read_bytes()).hexdigest() != hashes[source.name]:
-                raise ValueError(f"Input hash mismatch for {source}")
-            original = rgb(source)
-            for sigma in sample["scores"]:
-                saved = run / "processed" / f"{source.stem}_sigma{sigma}.jpg"
-                after = rgb(saved)
-                if original.shape != after.shape:
-                    raise ValueError(f"Shape mismatch for {saved}")
-                distance = model(tensor(original), tensor(after)).item()
-                similarity = structural_similarity(original, after, channel_axis=2, data_range=255)
-                yield detector, source.stem, sigma, f"{distance:.8f}", f"{similarity:.8f}"
+    quality = json.loads(QUALITY.read_text())
+    processed = HERE.parent / quality["source"]
+    with (processed.parent / "results.csv").open() as stream:
+        hashes = {r["sample"]: r["sha256"] for r in csv.DictReader(stream)}
+    count = 0
+    for name, sweep in quality["per_subject"].items():
+        source = subjects / f"{name}.png"
+        if hashlib.sha256(source.read_bytes()).hexdigest() != hashes[source.name]:
+            raise ValueError(f"Input hash mismatch for {source}")
+        original = rgb(source)
+        for sigma, expected in sweep.items():
+            saved = processed / f"{name}_sigma{sigma}.jpg"
+            after = rgb(saved)
+            if original.shape != after.shape:
+                raise ValueError(f"Shape mismatch for {saved}")
+            distance = model(tensor(original), tensor(after)).item()
+            similarity = structural_similarity(original, after, channel_axis=2, data_range=255)
+            actual = {"lpips": round(distance, 4), "ssim": round(float(similarity), 4)}
+            if actual != expected:
+                raise ValueError(f"{saved}: measured {actual}, archived {expected}")
+            count += 1
+    print(f"Verified {count} matched image pairs.")
 
 
 if __name__ == "__main__":
     torch.set_num_threads(4)
-    rows = list(measure(Path(sys.argv[1])))
-    with (HERE / "data/quality.csv").open("w", newline="") as stream:
-        writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(["detector", "sample", "sigma", "lpips", "ssim"])
-        writer.writerows(rows)
-    print(f"Computed {len(rows)} matched image pairs.")
+    measure(Path(sys.argv[1]))

@@ -1,29 +1,26 @@
-# REMEASURE — 2026-12-23 numbers mapped to the old (2026-12-22) ones
+# Remeasurement record for 23 December 2026
 
-For the paper agent. Every value below is the **post-fix** re-measurement
-(`results/*-20261223/`), paired with the **pre-fix** value it replaces
-(`results/*-20261222/`, kept as the pre-fix record). The only code change
-between them is commit `0a9f83f` (FFT keeps DC + re-matches each channel's mean
-and contrast, so spectral matching is a reshaping, not an exposure lift).
+The paper uses `results/*-20261223/`. Each arrow below maps the historical
+22 December value on the left to the corrected result on the right.
+Commit `0a9f83f` sets the FFT radial gain at DC to one and restores each
+channel's mean and contrast before blending. The earlier build clipped
+highlights, overstating the SDXL effect and making spectral reshaping
+appear dominant. The corrected images retain photographic detail at about
+half the LPIPS on the SDXL subset.
 
-**One-line summary of what moved:** the pre-fix pipeline rode up in brightness
-(mean luminance ~doubled, SSIM ~0.34), and that over-exposure was doing much of
-the detector's work. With it removed, the effect is **weaker but the images are
-photographic**: SDXL no longer wholly collapses, Gaussian **noise** (not spectral
-reshaping) is now the dominant single cue, UFD actually moves **more**, and SSIM
-roughly doubles.
-
-Seeds, subjects, thresholds, detectors, sigma grid, and derivation are unchanged.
-Baseline-flagged subsets unchanged: **SDXL 11/20, UFD 9/20**; eligible-subset
-baseline means **SDXL 0.9797, UFD 0.9168**. Controls unchanged (SDXL 2/3 FP, UFD
-0/3). Secondary double-laundering unchanged (both 0/8 flagged at baseline, mean
-p(AI) SDXL 0.051 / UFD 0.027).
+The open runs retain the subjects, seed, detectors, threshold and noise grid.
+SDXL originally flagged 11/20 with mean 0.9797 on its flags. UFD flagged
+9/20 with mean 0.9168 on its flags. False positives on the unmodified
+photographs remain 2/3 and 0/3. The separate [previously processed
+set](../results/secondary-double-laundering-20261223/_summary.json) has
+zero eligible images for either detector (0/8 each, mean scores 0.051
+and 0.027), so no conditional flip rate exists for that set.
 
 ## 1. Headline table (detector × preset × noise)
 
-Noise **on** = preset's own sigma (light 0.008, standard 0.02, aggressive 0.05),
-eligible-subset mean & flips at that sigma. Noise **off** = sigma 0.0 of the
-`--no-noise` run. Source: `results/_summary_table_20261223.json`.
+Noise **on** uses the preset's own sigma (light 0.008, standard 0.02, aggressive 0.05),
+eligible-subset mean & flips at that sigma. Noise **off** uses sigma 0.0 of the
+`--no-noise` run. See the [summary table](../results/_summary_table_20261223.json).
 
 | detector | preset | noise | flips OLD→NEW | mean after OLD→NEW |
 |---|---|---|---|---|
@@ -43,10 +40,10 @@ eligible-subset mean & flips at that sigma. Noise **off** = sigma 0.0 of the
 Eligible-subset baseline (the "before" column) is **0.980 (SDXL) / 0.917 (UFD)**
 in both sets.
 
-## 2. Per-cue ablation (mechanism.json) — the biggest shift
+## 2. Per-cue ablation
 
-Eligible-subset flips and mean p(AI). Source:
-`results/open-organika-sdxl-detector-20261223/mechanism.json`.
+The [ablation record](../results/open-organika-sdxl-detector-20261223/mechanism.json)
+reports flips and mean p(AI) on the original flags.
 
 ### SDXL (n=11), baseline 0.9797, 0/11
 
@@ -68,26 +65,21 @@ Eligible-subset flips and mean p(AI). Source:
 | full_no_noise | **0/9 → 4/9** | 0.8767 → **0.6086** |
 | standard (full, PNG) | 1/9 → **5/9** | 0.8728 → **0.5158** |
 
-**Interpretation shift (state this explicitly in the paper):**
-- OLD claim: *spectral/FFT reshaping dominates the SDXL collapse; Gaussian noise
-  is only partial; camera/JPEG is weakest.*
-- NEW finding: for SDXL, **FFT-only is now near-inert (1/11)** and the whole
-  non-noise pipeline barely flips (**full_no_noise 2/11**), while **noise-only is
-  unchanged at 5/11** — so **Gaussian noise is the dominant single cue**, and the
-  old "FFT dominates" result was an artifact of the brightness bug. For UFD,
-  **camera/JPEG remains the strongest single cue (5/9)**, unchanged.
-- The **noise on/off crux inverts**: OLD "turning the Gaussian term off changes
-  almost nothing (preset level sets the collapse)"; NEW the noise term is the
-  main driver (SDXL standard 7/11 on vs 3/11 off; aggressive 8/11 vs 0/11).
+Gaussian noise alone still flips 5/11 SDXL flags. FFT alone falls to
+1/11, below camera/JPEG at 2/11. The remaining stages together reverse
+2/11 when Gaussian noise is disabled. For UFD, camera/JPEG remains the
+strongest isolated cue (5/9), and adding spectral and spatial processing
+leaves four reversals.
 
-The PNG-vs-JPEG note still holds: the ablation writes PNG, the preset runs end on
-a JPEG save, so the ablation's `standard` (5/11 PNG) and the preset table's
-standard-on (7/11 JPEG) are the same settings at different save formats.
+The ablation saves PNG after internal JPEG cycles. The preset runs add a
+final JPEG save. The resulting full standard counts are 5/11 versus 7/11
+for SDXL and 5/9 versus 4/9 for UFD.
 
-## 3. Quality (LPIPS / SSIM) — now a live result
+## 3. Quality (LPIPS / SSIM)
 
-Standard-preset sweep, means over each detector's flagged subset. Source:
-`results/quality-20261223/quality.json`. OLD source: `paper/data/sweep.tex`.
+The [quality record](../results/quality-20261223/quality.json) gives standard
+sweep means over each detector’s original flags. The historical values
+come from the sweep table in commit `653723b`.
 
 | subset / sigma | SSIM OLD→NEW | LPIPS OLD→NEW |
 |---|---|---|
@@ -96,14 +88,16 @@ Standard-preset sweep, means over each detector's flagged subset. Source:
 | UFD (n=9), σ=0 | 0.367 → **0.695** | 0.808 → **0.352** |
 | UFD, σ=0.02 | 0.356 → **0.660** | 0.833 → **0.415** |
 
-All-20 subset (new): σ=0 SSIM 0.679 / LPIPS 0.329; σ=0.02 SSIM 0.648 / LPIPS 0.380.
-**SSIM roughly doubles and LPIPS roughly halves** — the fix removed the
-over-exposure, so processed images are far closer to the originals.
+Across all 20 images, SSIM and LPIPS are 0.679 and 0.329 at σ=0,
+then 0.648 and 0.380 at σ=0.02.
+The standard sweep reaches 11/11 SDXL flips only at σ=0.050, where SSIM
+is 0.536 and LPIPS is 0.592. The aggressive preset at the same σ changes
+other stages too and reverses 8/11.
 
 ## 4. Hardening retrain (harden_results.json)
 
-Source: `results/open-organika-sdxl-detector-20261223/harden_results.json`.
-`clean_real_fpr` / `laundered_real_fpr` are **new** measured fields.
+The [retraining record](../results/open-organika-sdxl-detector-20261223/harden_results.json)
+now includes measured `clean_real_fpr` and `laundered_real_fpr` fields.
 
 | metric | OLD → NEW |
 |---|---|
@@ -115,48 +109,51 @@ Source: `results/open-organika-sdxl-detector-20261223/harden_results.json`.
 | hardened head, laundered overall acc | 0.875 → **0.90** |
 | hardened head, clean fake recall | 0.85 → **0.95** |
 | hardened head, laundered fake recall | 0.85 → **0.95** |
-| original head, clean real FPR | — → **0.10** (new) |
-| hardened head, laundered real FPR | — → **0.15** (new) |
+| original head, clean real FPR | 0.10 → **0.10** |
+| original head, processed real FPR | 0.00 → **0.00** |
+| hardened head, clean real FPR | 0.05 → **0.00** |
+| hardened head, processed real FPR | 0.10 → **0.15** |
 
-Train = 320 (incl. augmentation), test = 40 (20 real + 20 fake), unchanged.
-**Recovery story holds and is now backed by the FPR trade:** the original head
-still loses most fakes after laundering (recall 0.35), the hardened head recovers
-to 0.95, and the cost is a laundered-real false-positive rate of 0.15. The three
-limits travel with it: training-preset-only, photo-FPR trade (0.00→0.15 on
-laundered reals / original clean FPR 0.10), real class = cats_vs_dogs only.
+The historical photo rates follow from the equal class sizes
+(FPR = 1 − 2 × overall accuracy + generated recall). The new
+run measures them directly. Training used 320 examples including augmented
+copies. The 40 test images comprise 20 generated images and 20 photographs.
+On the training preset alone, the gain on processed images is 12 additional
+detections at the cost of three additional false positives. All real images
+come from Cats vs Dogs, so subject matter is a possible shortcut.
 
-## 5. Vendor (SightEngine `genai`)
+## 5. SightEngine public demo
 
-**Not re-measured post-fix.** The anonymous demo cap reset (fresh budget
-available) but the keyless upload could not be driven programmatically this
-session (see `results/vendor-sightengine-20261223/README.md`). The standing
-vendor datum is the **pre-fix** 2026-12-22 snapshot: N=4, mean GenAI 0.945 →
-0.890, 0/4 flipped, no controls. Flag in the paper that the vendor "after" images
-used the pre-fix (over-exposed) pipeline and carry the PNG→JPEG + fabricated-EXIF
-confound, so they are **not comparable** to the post-fix open-detector table;
-treat the vendor line as a dated, pre-fix, lower-bound anecdote pending a keyed
-re-run.
+The [23 December record](../results/vendor-sightengine-20261223/results.json)
+supersedes the [22 December observation](../results/vendor-sightengine-20261222/)
+for the current paper. These are separate snapshots.
 
-## 6. Paper elements that need a claim change, not just a number
+| Subject | GenAI before | Standard after | Change in points | Verdict flipped |
+| --- | --- | --- | --- | --- |
+| 00 | 94% | 93% | −1 | No |
+| 01 | 94% | 91% | −3 | No |
+| 02 | 95% | 95% | 0 | No |
+| 03 | 95% | Gated | — | — |
+| Complete pairs | 94.33% | 93.00% | −1.33 | 0/3 |
 
-- Abstract / intro "wholly collapses" / "11/11" for SDXL standard → **7/11, mean
-  0.439**; "barely moves" for UFD → UFD now **4/9** at standard.
-- The mechanism section's "spectral reshaping carries the collapse; noise is
-  partial" → **noise is the dominant cue; FFT-only is near-inert; the non-noise
-  pipeline barely flips** (§2 above).
-- The "noise on/off changes almost nothing / preset level sets the collapse"
-  paragraph → **inverted**: the noise term is now the main driver.
-- The "aggressive saturates / ceiling from standard" claim → **false now**:
-  aggressive-on (8/11) > standard-on (7/11); aggressive-off collapses to 0/11.
-- `main.tex:41` "each reversed 5/11 SDXL flags" (FFT & noise tie) → noise 5/11,
-  **FFT 1/11** (no longer a tie).
-- Quality figure/table (`paper/data/sweep.tex`, `sigma_sweep.dat`) → §3 values;
-  the "image distance grows after the flip count saturates" caption needs redoing
-  since SDXL no longer saturates.
-- Any "family-specific collapse (SDXL collapses, UFD resists)" framing → both
-  detectors move moderately; the family difference is now in **which cue drives**
-  (SDXL: noise; UFD: camera/JPEG), not in collapse-vs-resist magnitude. Prefer
-  "detector-specific".
-- Mark as **untested** wherever claimed: GLCM/LBP stages, CNN-family detectors,
-  EXIF heuristics, "hardened detectors are unaffected", "heavy presets leave a
-  detectable signature".
+The anonymous eight-check cap blocked the fourth processed image.
+The paired mean excludes subject 03 on both sides. The prior build's
+four complete pairs (94.5% → 89.0%, 0/4 flipped) remain historical.
+No controls or σ sweep were available. The pristine PNGs became JPEGs
+with fabricated EXIF. The data cannot separate format, metadata and pixel
+effects or support a ranking against the open detectors.
+
+## 6. Changes to the argument
+
+- Both detectors lose flags at standard settings. Their clearest difference
+  is which processing step causes the most reversals in isolation.
+- Switching off Gaussian noise removes four SDXL reversals under standard
+  and all eight under aggressive. Light has no SDXL flips either way.
+  The nominal presets show no ceiling at standard.
+- Noise alone matches the full SDXL PNG flip count. Camera/JPEG matches
+  the full UFD count. The combined stages without noise still reverse
+  4/9 UFD flags, overturning the earlier claim of complete recovery.
+- Prioritise a controlled noise augmentation test for SDXL and separate
+  camera/JPEG tests for UFD. The measured retrain used the full preset.
+  GLCM/LBP, CNN detectors, EXIF heuristics, detection of individual presets
+  and transfer to other hardened models remain untested.

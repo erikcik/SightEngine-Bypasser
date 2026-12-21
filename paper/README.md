@@ -3,53 +3,69 @@
 Eray Baydemir, independent researcher · [eraybaydemir.com](https://eraybaydemir.com) · [GitHub](https://github.com/erikcik)
 
 [Read the paper](main.pdf) or open the [LaTeX source](main.tex).
-Build from this directory with `tectonic main.tex`. The PDF uses the repository's
-[presets](../configs/) and [archived figures](../results/) directly. No detector
-inference or vendor access is needed for a build.
+Run `tectonic main.tex` from this directory. The build reads the checked-in
+tables, [preset settings](../configs/) and [archived figures](../results/).
+It requires no detector inference or vendor access.
 
-## Measurement records
+## Measurements from 23 December 2026
 
-All runs are dated 22 December 2026. The analysis follows the original flags
-at a threshold of 0.5 separately for [SDXL](../results/open-organika-sdxl-detector-20261222/)
-and [UniversalFakeDetect](../results/open-universalfakedetect-20261222/).
+The [revision map](REMEASURE.md) records the changes after the FFT correction
+in `0a9f83f`. Of 20 DiffusionDB originals, [SDXL](../results/open-organika-sdxl-detector-20261223/)
+flagged 11 and [UniversalFakeDetect](../results/open-universalfakedetect-20261223/)
+flagged nine at 0.5. Each detector keeps its own denominator. The standard JPEG
+preset reversed 7/11 SDXL flags and 4/9 UFD flags. Gaussian noise had the
+largest isolated effect for SDXL, and camera simulation with JPEG did for UFD.
+FFT alone reversed 1/11 and 0/9 respectively.
 
 | Result | Evidence |
 | --- | --- |
-| Preset matrix | Per-image scores in the three preset runs per detector and their noise-off counterparts |
-| Stage ablation | [Both detectors, final PNG](../results/open-organika-sdxl-detector-20261222/mechanism.json) |
-| Controls | [SDXL](../results/open-organika-sdxl-detector-20261222/controls_fp.json) and [UFD](../results/open-universalfakedetect-20261222/controls_fp.json) |
-| Frozen-backbone recovery | [Clean and processed split](../results/open-organika-sdxl-detector-20261222/harden_results.json) |
-| SightEngine | [Four pairs and eight screenshots](../results/vendor-sightengine-20261222/) |
+| Preset matrix | [Twelve runs](../results/_summary_table_20261223.json) with per-image scores in each run's `results.json` |
+| Stage ablation | [Both detectors, final PNG](../results/open-organika-sdxl-detector-20261223/mechanism.json) |
+| Standard sweep quality | [LPIPS and SSIM by subject and subset](../results/quality-20261223/quality.json) |
+| Unmodified photo controls | [SDXL, 2/3](../results/open-organika-sdxl-detector-20261223/controls_fp.json) and [UFD, 0/3](../results/open-universalfakedetect-20261223/controls_fp.json) false positives |
+| Frozen-backbone recovery | [Recall, accuracy and photo false-positive rates](../results/open-organika-sdxl-detector-20261223/harden_results.json) |
+| SightEngine | [Three complete pairs, one gated check](../results/vendor-sightengine-20261223/results.json) and [two screenshots](../results/vendor-sightengine-20261223/shots/) |
 
-The archived plots average all 20 inputs separately for each model. Figure 2
-and the paired tables select the original flags from the per-image scores.
-The PNG ablation and JPEG preset runs have different final encodings.
-The head fit uses 80 training and 20 test images per class. The released
-Swin head uses pooled features. The new head uses the upper-left spatial
-vector before final normalization and pooling, despite the “CLS” label in
-the archived JSON. We tested only the training preset, on which the photo
-false-positive rate rose from 0.00 to 0.10, and the head may have learned
-subject matter because every photograph came from Cats vs Dogs.
+Figure 2 and the paired tables use the original flags. The archived
+`fragility.png` plots in Figure 3 average scores across all 20 inputs.
+Figures 4 and 5 show the first eight eligible pairs per detector. The
+ablation and preset runs use different final encodings. At standard settings
+SDXL lost 5/11 flags with PNG and 7/11 with JPEG.
 
-## Rebuilding the tables
+The head fit used 80 training and 20 test images per class. The released
+Swin head pools features. The refitted head uses the upper-left spatial
+vector before final normalisation and pooling, despite the CLS label in
+the archived JSON. On the training preset alone, processed recall rose
+from 0.35 to 0.95 and processed-photo false positives rose from 0/20 to
+3/20. Cats vs Dogs supplied every photograph, so the head may have learned
+subject matter.
 
-Run `python3 build_tables.py` here to regenerate the sweep, per-sample rows and
-plot data from the archived scores and [quality measurements](data/quality.csv).
-Only the Python standard library is needed for this step.
+The public demo retained all three paired verdicts. The eighth submission
+hit the anonymous limit. The paired means exclude the incomplete fourth
+subject. The PNG-to-JPEG change and fabricated camera EXIF confound the
+comparison. There were no controls or noise sweep. The [22 December
+snapshot](../results/vendor-sightengine-20261222/) is historical.
 
-To recompute the image metrics, the original subject PNGs and both standard
-runs' saved JPEGs in their respective `processed/` directories must be available
-locally. These JPEGs are excluded from Git. Run the following from this
-directory with the folder of original PNGs as the argument.
+## Rebuilding and checking the data
+
+From this directory, run the following with Python's standard library and
+Tectonic.
 
 ```sh
-python3 measure_quality.py /path/to/subjects
 python3 build_tables.py
 tectonic main.tex
 ```
 
-The metric calculation checks the original hashes and uses a cached AlexNet
-checkpoint on CPU with LPIPS 0.1.4, PyTorch 2.10.0, torchvision 0.25.0,
-scikit-image 0.26.0, NumPy and Pillow. The script reads the image pairs at
-native resolution. Table 7 reports the nominal standard setting, and Table 4
-summarises all seven settings.
+The script checks the baseline scores and every zero-noise point against
+the separate noise-off runs. It joins the standard scores to the archived
+quality JSON by subject and noise level, checks the subset means and writes
+the preset matrix, sweep, per-subject rows and plot data. The generated
+[quality CSV](data/quality.csv) contains 77 SDXL and 63 UFD rows, counting
+the six shared subjects in both subsets.
+
+For an independent check, run `python3 measure_quality.py ../data/subjects`.
+This verifies original hashes and recomputes all 140 unique image pairs at
+native resolution against the four-decimal archive. It requires the original
+PNGs, the standard SDXL run's `processed/` JPEGs (excluded from Git), a cached
+AlexNet checkpoint, LPIPS, PyTorch, torchvision, scikit-image, NumPy and
+Pillow. The check leaves the archive and paper data unchanged.

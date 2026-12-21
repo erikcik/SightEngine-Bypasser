@@ -21,6 +21,10 @@ benchmark, and its guidance is addressed to the people who build detectors.
 
 ## Who this is for
 
+**The study:** [Detector-Specific Fragility and the Cost of Hardening](paper/main.pdf)
+(source in [`paper/`](paper/)) - the paper this repository supports, with the
+protocol, the per-cue ablation, the hardening retrain and its limits.
+
 - **Detector authors** - draw your model's fragility curve, find the collapse
   point, and harden against it. Start with [`DEFENSE.md`](DEFENSE.md).
 - **Forensic analysts** - understand what camera-like processing does to the
