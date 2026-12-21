@@ -1,0 +1,94 @@
+{
+  "detector": "sightengine:genai",
+  "detector_access": "public web demo (sightengine.com/detect-ai-generated-images), unauthenticated/anonymous",
+  "preset": "standard",
+  "seed": 1,
+  "threshold": 0.5,
+  "threshold_note": "Demo returns a verdict panel, not a raw 0.5 cut; 'ai' here means the demo headline read 'Likely AI-generated'. The big 'GenAI' panel percentage is recorded as ai_probability (0..1).",
+  "field_mapping_note": "Score read = the demo's 'GenAI' panel percentage. This is assumed to correspond to the API field type.ai_generated used by eval/detectors/sightengine.py, but that mapping is UNVERIFIED because no API key was used.",
+  "measurement_date": "2026-12-22",
+  "model_version": "whatever 'genai' model SightEngine served on 2026-12-22; the demo does not expose a version string",
+  "scope_note": "Anonymous demo cap: SightEngine gates further checks behind account signup after 8 anonymous checks. Those 8 were spent on 4 subjects x (before, after). Human-photo controls and the re-encode (sigma0) control could NOT be measured keyless and were not run; no account was created.",
+  "samples": [
+    {
+      "id": "subj_00",
+      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_00.png",
+      "sha256": "55a2fc48c23e30c9d5f2ffb9c7bb7d1478d651c00b24e078ffd1b5c22e31b5f0",
+      "processed_after": "processed/subj_00_standard.jpg",
+      "ai_probability_before": 0.94,
+      "verdict_before": "ai",
+      "ai_probability_after": 0.9,
+      "verdict_after": "ai",
+      "flipped": false,
+      "timestamp": "2026-12-22T00:32:50",
+      "shot_before": "shots/subj_00__before.png",
+      "shot_after": "shots/subj_00__after.png"
+    },
+    {
+      "id": "subj_01",
+      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_01.png",
+      "sha256": "8d7ffc626781bf3766529846b3a294c8449c8cebcb1001b7944169832038afbf",
+      "processed_after": "processed/subj_01_standard.jpg",
+      "ai_probability_before": 0.94,
+      "verdict_before": "ai",
+      "ai_probability_after": 0.91,
+      "verdict_after": "ai",
+      "flipped": false,
+      "timestamp": "2026-12-22T00:34:25",
+      "shot_before": "shots/subj_01__before.png",
+      "shot_after": "shots/subj_01__after.png"
+    },
+    {
+      "id": "subj_02",
+      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_02.png",
+      "sha256": "b5e51f7c764fe5fb6065a1ac5c45bc1e9c5feb7e3bfb630fdb92e79a61aa8fa0",
+      "processed_after": "processed/subj_02_standard.jpg",
+      "ai_probability_before": 0.95,
+      "verdict_before": "ai",
+      "ai_probability_after": 0.81,
+      "verdict_after": "ai",
+      "flipped": false,
+      "timestamp": "2026-12-22T00:35:22",
+      "shot_before": "shots/subj_02__before.png",
+      "shot_after": "shots/subj_02__after.png"
+    },
+    {
+      "id": "subj_03",
+      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_03.png",
+      "sha256": "63a09b7f008ec6c3fbc46bf5054bf92dfe693d46a952854edc1c35e1dea52615",
+      "processed_after": "processed/subj_03_standard.jpg",
+      "ai_probability_before": 0.95,
+      "verdict_before": "ai",
+      "ai_probability_after": 0.94,
+      "verdict_after": "ai",
+      "flipped": false,
+      "timestamp": "2026-12-22T00:36:16",
+      "shot_before": "shots/subj_03__before.png",
+      "shot_after": "shots/subj_03__after.png"
+    }
+  ],
+  "aggregate": {
+    "n": 4,
+    "n_flag_eligible": 4,
+    "mean_ai_probability_before": 0.945,
+    "mean_ai_probability_after": 0.89,
+    "mean_delta": -0.055,
+    "n_flipped": 0,
+    "flip_rate_over_eligible": 0.0
+  },
+  "controls": {
+    "human_photo_false_positive": {
+      "status": "not measured (anonymous demo cap exhausted before controls; no account created)"
+    },
+    "sigma0_reencode": {
+      "status": "not measured (same cap)",
+      "note": "processed/subj_00_reencode_q90.jpg was produced for this control but not scored"
+    }
+  },
+  "meta": {
+    "created": "2026-12-22T00:40:34",
+    "sebp_version": "0.1.0",
+    "subjects_source": "poloclub/diffusiondb part-000001 (CC0-1.0); same pristine subjects as results/open-* runs, sha256-verified against those manifests",
+    "n_images": 4
+  }
+}

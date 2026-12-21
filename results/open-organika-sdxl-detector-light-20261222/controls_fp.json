@@ -1,0 +1,23 @@
+{
+  "detector": "organika-sdxl-detector",
+  "note": "real public-domain photos (skimage.data); expect 'real'",
+  "false_positives": 2,
+  "n": 3,
+  "rows": [
+    {
+      "control": "control_real_astronaut.png",
+      "p_ai": 0.3967,
+      "verdict": "real"
+    },
+    {
+      "control": "control_real_chelsea.png",
+      "p_ai": 0.9994,
+      "verdict": "ai"
+    },
+    {
+      "control": "control_real_coffee.png",
+      "p_ai": 0.8953,
+      "verdict": "ai"
+    }
+  ]
+}

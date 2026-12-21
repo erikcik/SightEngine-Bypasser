@@ -1,0 +1,123 @@
+{
+  "detector": "organika-sdxl-detector",
+  "preset": "standard",
+  "threshold": 0.5,
+  "sigmas": [
+    0.0,
+    0.02,
+    0.05
+  ],
+  "seed": 1,
+  "samples": [
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00001_.png",
+      "baseline": 0.07708563655614853,
+      "scores": {
+        "0.0": 1.1586262615992382e-07,
+        "0.02": 1.009753844982697e-07,
+        "0.05": 6.27596179469947e-08
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00002_.png",
+      "baseline": 0.07708563655614853,
+      "scores": {
+        "0.0": 1.1586262615992382e-07,
+        "0.02": 1.009753844982697e-07,
+        "0.05": 6.27596179469947e-08
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00003_.png",
+      "baseline": 0.2555723190307617,
+      "scores": {
+        "0.0": 1.3786650754354923e-07,
+        "0.02": 8.779807814107699e-08,
+        "0.05": 6.897780480130677e-08
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00004_.png",
+      "baseline": 0.0009031093795783818,
+      "scores": {
+        "0.0": 9.011026122607291e-05,
+        "0.02": 2.4475182726746425e-05,
+        "0.05": 8.658573278808035e-06
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00005_.png",
+      "baseline": 2.0316612790338695e-05,
+      "scores": {
+        "0.0": 1.1113455684608198e-06,
+        "0.02": 1.2026287095068255e-06,
+        "0.05": 1.6515602965228027e-06
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00006_.png",
+      "baseline": 3.664191535790451e-05,
+      "scores": {
+        "0.0": 7.003364430602232e-07,
+        "0.02": 4.7335245767499146e-07,
+        "0.05": 2.328438029053359e-07
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00007_.png",
+      "baseline": 1.2594883855854277e-06,
+      "scores": {
+        "0.0": 1.0698764185690379e-07,
+        "0.02": 8.110676219530433e-08,
+        "0.05": 6.003397601261895e-08
+      }
+    },
+    {
+      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00008_.png",
+      "baseline": 0.0006279007066041231,
+      "scores": {
+        "0.0": 3.2399209430877818e-06,
+        "0.02": 2.6761083518067608e-06,
+        "0.05": 4.860253852712049e-07
+      }
+    }
+  ],
+  "fragility_curve": {
+    "baseline": {
+      "n": 8,
+      "mean_ai_probability": 0.05141660253072189,
+      "frac_flagged_ai": 0.0
+    },
+    "by_sigma": [
+      {
+        "sigma": 0.0,
+        "n": 8,
+        "mean_ai_probability": 1.1954805447800254e-05,
+        "median_ai_probability": 4.1910147530188624e-07,
+        "frac_flipped_from_ai": null,
+        "n_flip_eligible": 0
+      },
+      {
+        "sigma": 0.02,
+        "n": 8,
+        "mean_ai_probability": 3.6497659818834904e-06,
+        "median_ai_probability": 2.871639210866306e-07,
+        "frac_flipped_from_ai": null,
+        "n_flip_eligible": 0
+      },
+      {
+        "sigma": 0.05,
+        "n": 8,
+        "mean_ai_probability": 1.4104417225269117e-06,
+        "median_ai_probability": 1.5091080385332134e-07,
+        "frac_flipped_from_ai": null,
+        "n_flip_eligible": 0
+      }
+    ]
+  },
+  "meta": {
+    "created": "2026-12-22T00:18:02",
+    "sebp_version": "0.1.0",
+    "n_images": 8
+  }
+}

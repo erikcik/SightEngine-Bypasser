@@ -1,0 +1,23 @@
+{
+  "detector": "universalfakedetect",
+  "note": "real public-domain photos (skimage.data); expect 'real'",
+  "false_positives": 0,
+  "n": 3,
+  "rows": [
+    {
+      "control": "control_real_astronaut.png",
+      "p_ai": 0.0,
+      "verdict": "real"
+    },
+    {
+      "control": "control_real_chelsea.png",
+      "p_ai": 0.0005,
+      "verdict": "real"
+    },
+    {
+      "control": "control_real_coffee.png",
+      "p_ai": 0.0009,
+      "verdict": "real"
+    }
+  ]
+}

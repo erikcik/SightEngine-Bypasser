@@ -1,8 +1,17 @@
 # results
 
-This directory holds measured evidence. **It is currently a placeholder: no
-real detector numbers have been committed yet.** The figures in the top-level
-README marked "pending" are filled from here once a run has been done.
+This directory holds measured evidence. The figures in the top-level README are
+filled from here once a run has been done; each run keeps its own `results.json`
+so it can be reproduced and dated.
+
+Runs committed:
+
+- `open-organika-sdxl-detector-20261222/` — primary open detector (SDXL).
+- `open-universalfakedetect-20261222/` — second open detector (UFD).
+- `secondary-double-laundering-20261222/` — secondary study.
+- `vendor-sightengine-20261222/` — **SightEngine `genai` vendor case note:
+  conducted 2026-12-22** (dated, unauthenticated, non-affiliated public-demo
+  snapshot; N=4, keyless anonymous cap, no controls). Previously "not conducted".
 
 Do not hand-enter numbers into this directory or the README. Every value must
 come from a runner (`eval/run_eval.py` or `bench/run_bench.py`) and must arrive

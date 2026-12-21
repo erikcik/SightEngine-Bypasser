@@ -1,0 +1,5 @@
+sample,sha256,detector,preset,p_ai_baseline,verdict_baseline,p_ai_after,verdict_after,flipped,timestamp,shot_before,shot_after
+subj_00.png,55a2fc48c23e30c9d5f2ffb9c7bb7d1478d651c00b24e078ffd1b5c22e31b5f0,sightengine:genai,standard,0.94,ai,0.9,ai,False,2026-12-22T00:32:50,shots/subj_00__before.png,shots/subj_00__after.png
+subj_01.png,8d7ffc626781bf3766529846b3a294c8449c8cebcb1001b7944169832038afbf,sightengine:genai,standard,0.94,ai,0.91,ai,False,2026-12-22T00:34:25,shots/subj_01__before.png,shots/subj_01__after.png
+subj_02.png,b5e51f7c764fe5fb6065a1ac5c45bc1e9c5feb7e3bfb630fdb92e79a61aa8fa0,sightengine:genai,standard,0.95,ai,0.81,ai,False,2026-12-22T00:35:22,shots/subj_02__before.png,shots/subj_02__after.png
+subj_03.png,63a09b7f008ec6c3fbc46bf5054bf92dfe693d46a952854edc1c35e1dea52615,sightengine:genai,standard,0.95,ai,0.94,ai,False,2026-12-22T00:36:16,shots/subj_03__before.png,shots/subj_03__after.png

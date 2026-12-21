@@ -1,0 +1,19 @@
+{
+  "detector": "Organika/sdxl-detector",
+  "n_train_incl_aug": 320,
+  "n_test_each": 40,
+  "original_head": {
+    "clean_overall_acc": 0.75,
+    "laundered_overall_acc": 0.525,
+    "clean_fake_recall": 0.6,
+    "laundered_fake_recall": 0.05
+  },
+  "hardened_head": {
+    "clean_overall_acc": 0.9,
+    "laundered_overall_acc": 0.875,
+    "clean_fake_recall": 0.85,
+    "laundered_fake_recall": 0.85
+  },
+  "augmentation": "sebp standard preset",
+  "note": "frozen SDXL ViT backbone; linear head on CLS features"
+}
