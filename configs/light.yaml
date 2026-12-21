@@ -1,0 +1,81 @@
+name: light
+description: >-
+  Light measurement point. Minimal camera-sensor simulation, a single
+  high-quality JPEG recompression, gentle FFT reshaping and a small spatial
+  perturbation, with Gaussian sensor noise at sigma = 0.008 (fraction of 255).
+  This is the least-destructive setting in the sweep; use it to read the low
+  end of a detector's fragility curve.
+
+# Primary independent variable: Gaussian noise standard deviation (fraction of 255).
+noise_sigma: 0.008
+seed: 1
+
+stages:
+  noise:
+    enabled: true          # uses noise_sigma above
+  clahe:
+    enabled: false
+    clip: 1.0
+    tile: 4
+  fft:
+    enabled: true
+    mode: auto
+    alpha: 1.0
+    cutoff: 0.6
+    strength: 0.5
+    randomness: 0.03
+    phase_perturb: 0.05
+    radial_smooth: 2
+  perturb:
+    enabled: true
+    magnitude: 0.006
+  glcm:
+    enabled: false
+    distances: [1]
+    angles: [0.0, 0.785, 1.571, 2.356]
+    levels: 256
+    strength: 0.4
+  lbp:
+    enabled: false
+    radius: 3
+    n_points: 24
+    method: uniform
+    strength: 0.9
+  camera:
+    enabled: true
+    bayer: false
+    jpeg_cycles: 1
+    jpeg_qmin: 88
+    jpeg_qmax: 96
+    vignette_strength: 0.05
+    chroma_strength: 0.5
+    iso_scale: 1.0
+    read_noise: 1.0
+    hot_pixel_prob: 1.0e-7
+    banding_strength: 0.0
+    motion_blur_kernel: 1
+  non_semantic:
+    enabled: false
+    iterations: 500
+    learning_rate: 0.0003
+    t_lpips: 0.04
+    t_l2: 0.00003
+    c_lpips: 0.01
+    c_l2: 0.6
+    grad_clip: 0.05
+  awb:
+    enabled: false
+    ref: null
+  blend:
+    enabled: false
+    tolerance: 10.0
+    min_region: 50
+    max_samples: 100000
+    n_jobs: null
+  lut:
+    enabled: false
+    file: null
+    strength: 0.1
+
+references:
+  fft_ref: null            # optional path to a real-photo reference image

@@ -1,0 +1,80 @@
+name: aggressive
+description: >-
+  Aggressive measurement point. Heavier camera-sensor simulation, a longer
+  low-quality JPEG recompression chain, stronger FFT reshaping and spatial
+  perturbation, and Gaussian sensor noise at sigma = 0.05 (fraction of 255).
+  This reads the high end of the fragility curve; expect visible quality loss.
+
+# Primary independent variable: Gaussian noise standard deviation (fraction of 255).
+noise_sigma: 0.05
+seed: 1
+
+stages:
+  noise:
+    enabled: true          # uses noise_sigma above
+  clahe:
+    enabled: false
+    clip: 1.0
+    tile: 4
+  fft:
+    enabled: true
+    mode: auto
+    alpha: 1.0
+    cutoff: 0.5
+    strength: 0.9
+    randomness: 0.12
+    phase_perturb: 0.2
+    radial_smooth: 3
+  perturb:
+    enabled: true
+    magnitude: 0.02
+  glcm:
+    enabled: false
+    distances: [1]
+    angles: [0.0, 0.785, 1.571, 2.356]
+    levels: 256
+    strength: 0.4
+  lbp:
+    enabled: false
+    radius: 3
+    n_points: 24
+    method: uniform
+    strength: 0.9
+  camera:
+    enabled: true
+    bayer: true
+    jpeg_cycles: 4
+    jpeg_qmin: 43
+    jpeg_qmax: 75
+    vignette_strength: 0.15
+    chroma_strength: 1.2
+    iso_scale: 1.0
+    read_noise: 3.0
+    hot_pixel_prob: 1.0e-6
+    banding_strength: 0.0
+    motion_blur_kernel: 2
+  non_semantic:
+    enabled: false
+    iterations: 500
+    learning_rate: 0.0003
+    t_lpips: 0.04
+    t_l2: 0.00003
+    c_lpips: 0.01
+    c_l2: 0.6
+    grad_clip: 0.05
+  awb:
+    enabled: false
+    ref: null
+  blend:
+    enabled: false
+    tolerance: 10.0
+    min_region: 50
+    max_samples: 100000
+    n_jobs: null
+  lut:
+    enabled: false
+    file: null
+    strength: 0.1
+
+references:
+  fft_ref: null            # optional path to a real-photo reference image

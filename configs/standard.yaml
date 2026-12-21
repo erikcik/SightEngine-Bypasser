@@ -1,0 +1,80 @@
+name: standard
+description: >-
+  Standard measurement point. Moderate camera-sensor simulation, a short JPEG
+  recompression chain, FFT spectral reshaping, a light spatial perturbation and
+  Gaussian sensor noise at sigma = 0.02 (fraction of 255). This is the mid
+  setting used for the figures in results/.
+
+# Primary independent variable: Gaussian noise standard deviation (fraction of 255).
+noise_sigma: 0.02
+seed: 1
+
+stages:
+  noise:
+    enabled: true          # uses noise_sigma above
+  clahe:
+    enabled: false
+    clip: 1.0
+    tile: 4
+  fft:
+    enabled: true
+    mode: auto
+    alpha: 1.0
+    cutoff: 0.6
+    strength: 0.8
+    randomness: 0.07
+    phase_perturb: 0.1
+    radial_smooth: 2
+  perturb:
+    enabled: true
+    magnitude: 0.01
+  glcm:
+    enabled: false
+    distances: [1]
+    angles: [0.0, 0.785, 1.571, 2.356]
+    levels: 256
+    strength: 0.4
+  lbp:
+    enabled: false
+    radius: 3
+    n_points: 24
+    method: uniform
+    strength: 0.9
+  camera:
+    enabled: true
+    bayer: true
+    jpeg_cycles: 2
+    jpeg_qmin: 70
+    jpeg_qmax: 88
+    vignette_strength: 0.1
+    chroma_strength: 1.0
+    iso_scale: 1.0
+    read_noise: 2.0
+    hot_pixel_prob: 1.0e-6
+    banding_strength: 0.0
+    motion_blur_kernel: 1
+  non_semantic:
+    enabled: false
+    iterations: 500
+    learning_rate: 0.0003
+    t_lpips: 0.04
+    t_l2: 0.00003
+    c_lpips: 0.01
+    c_l2: 0.6
+    grad_clip: 0.05
+  awb:
+    enabled: false
+    ref: null
+  blend:
+    enabled: false
+    tolerance: 10.0
+    min_region: 50
+    max_samples: 100000
+    n_jobs: null
+  lut:
+    enabled: false
+    file: null
+    strength: 0.1
+
+references:
+  fft_ref: null            # optional path to a real-photo reference image
