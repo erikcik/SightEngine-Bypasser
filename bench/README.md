@@ -30,6 +30,33 @@ Outputs:
 - `<out>/fragility.png` - mean reported AI-probability vs sigma (needs the
   `bench` extra: matplotlib).
 
+## Per-cue ablation
+
+`bench/ablate.py` attributes a detector's drop to each stage. It runs the
+single-stage configs in `configs/ablation/` (noise-only, fft-only,
+camera/JPEG-only, full-minus-noise) and the full `standard` preset over a
+subject directory, and writes mean AI-probability and flip counts per cue over
+the baseline-flagged subset. This is how
+`results/open-organika-sdxl-detector-20261222/mechanism.json` was produced; the
+20 subjects it used ship in `data/subjects/` (see its `MANIFEST.md`).
+
+```bash
+# primary detector, shipped subjects -> results/ablation-organika-sdxl-detector-<YYYYMMDD>/mechanism.json
+python -m bench.ablate --detector sdxl-detector --subjects data/subjects
+
+# both open detectors, named run -> results/my-ablation/mechanism.json
+python -m bench.ablate --detector sdxl-detector --detector ufd --run my-ablation
+```
+
+The open detectors need torch and transformers (`eval/detectors/hf_detectors.py`).
+An existing output file is not overwritten without `--force`.
+
+Save format matters when comparing numbers: the ablation writes each processed
+variant as PNG, while `run_bench` and `eval.run_eval` end on a JPEG save. Its
+`full_no_noise` cue and a `run_bench --no-noise` run at `standard` use the same
+pipeline settings, so read them as two pipelines that differ in the final
+encode, not as two measurements of one thing.
+
 ## Plug in your own detector
 
 ```python

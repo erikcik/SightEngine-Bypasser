@@ -263,6 +263,12 @@ shows for these detectors (2026-12-22):
   flips 5/9, yet adding FFT *restores* its confidence (0/9). Per-cue data:
   [`mechanism.json`](results/open-organika-sdxl-detector-20261222/mechanism.json).
 
+Regenerate the per-cue data from the shipped subjects
+([`data/subjects/`](data/subjects/MANIFEST.md)) with
+`python -m bench.ablate --detector sdxl-detector --subjects data/subjects`
+(add `--detector ufd` for the second arm; see
+[`bench/README.md`](bench/README.md#per-cue-ablation)).
+
 ### Vendor case note (dated)
 
 A **dated black-box snapshot** of SightEngine's public `genai` detector, taken
