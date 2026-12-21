@@ -1,0 +1,3 @@
+# Extra for the eval runner and network-backed detector adapters (SightEngine).
+# Install alongside requirements.txt, or use: pip install ".[eval]"
+requests

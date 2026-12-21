@@ -1,0 +1,56 @@
+SightEngine-Bypasser
+====================
+
+A perturbation benchmark for AI-image detectors.
+
+This work is a derivative of:
+
+  Image-Detection-Bypass-Utility
+  Copyright (c) PurinNyova
+  https://github.com/PurinNyova/Image-Detection-Bypass-Utility
+
+The image-processing pipeline under sebp/image_postprocess/ and the ComfyUI and
+PyQt code under integrations/ are adapted from that project. Thanks to u/Race88
+for the original ComfyUI node code (acknowledged in the upstream README).
+
+Modifications in this derivative (2026), by the SightEngine-Bypasser maintainer:
+  - repackaged the pipeline as the installable `sebp` library with a
+    preset-driven CLI;
+  - made the torch/lpips (AI Normalizer) imports lazy so the base install is
+    headless and torch-free;
+  - preserved the cuda -> mps -> cpu device selection for Apple Silicon/CPU;
+  - added configs/ (light/standard/aggressive measurement presets),
+    bench/ (detector-agnostic fragility sweep), eval/ (dataset manifest,
+    detector adapters, before/after runner), and documentation reframing the
+    tool as a detector-robustness benchmark (DEFENSE.md, DISCLOSURE.md, docs/).
+
+Licensing
+---------
+
+This derivative is distributed under the GNU Affero General Public License,
+version 3 or later (AGPL-3.0-or-later). The full text is in LICENSE.
+
+Note on the upstream license: the upstream repository ships a GNU AGPLv3 LICENSE
+file, and its README states that "future updates will be under AGPL V3 license
+to ensure this project and its derivatives remains Open Source", while also
+carrying an older MIT badge/line in the same README. Given that mixed signal,
+this derivative adopts AGPL-3.0-or-later - the license actually committed to the
+upstream tree and the one its stated intent points to - which is the
+conservative, copyleft-preserving choice and is compatible with either reading
+(MIT permits relicensing of the original portions under AGPL; the AGPL LICENSE
+file requires it). The upstream copyright and this NOTICE must be retained in
+redistributions.
+
+Third-party references
+----------------------
+
+The non-semantic attack (sebp/image_postprocess/utils/non_semantic_unmarker.py)
+is adapted from the method in:
+
+  UnMarker: A Universal Attack on Defensive Image Watermarking
+  Andre Kassis, Urs Hengartner
+  IEEE Symposium on Security and Privacy (S&P), 2025.
+
+SightEngine is a trademark of its respective owner. This project is not
+affiliated with, endorsed by, or sponsored by SightEngine; it uses SightEngine's
+public API only as a worked example detector, with user-supplied credentials.

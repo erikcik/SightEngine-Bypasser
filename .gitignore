@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets (never commit API credentials)
+*secret*
+*credentials*
+sightengine*.key
+
+# Benchmark artifacts: keep results.json / plots / cards, not bulky processed images
+results/**/processed/
+*.sebp.json
+
+# Model/cache
+*.pt
+*.onnx

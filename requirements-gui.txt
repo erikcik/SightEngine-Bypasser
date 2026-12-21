@@ -1,0 +1,4 @@
+# Extra for the optional PyQt desktop parameter explorer (integrations/gui).
+# Install alongside requirements.txt, or use: pip install ".[gui]"
+pyqt5
+matplotlib

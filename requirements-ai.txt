@@ -1,0 +1,5 @@
+# Extra for the non-semantic (UnMarker-style) attack stage. Runs on cuda/mps/cpu.
+# Install alongside requirements.txt, or use: pip install ".[ai]"
+torch
+torchvision
+lpips

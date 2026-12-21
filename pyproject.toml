@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sebp"
+version = "0.1.0"
+description = "Perturbation benchmark for AI-image detectors: camera-like perturbations plus a detector-agnostic fragility sweep."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "erikcik" }]
+keywords = [
+    "ai-image-detection",
+    "adversarial-robustness",
+    "image-forensics",
+    "benchmark",
+    "comfyui",
+]
+classifiers = [
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Security",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy",
+    "pillow",
+    "scipy",
+    "scikit-image",
+    "opencv-python",
+    "piexif",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+eval = ["requests"]
+bench = ["matplotlib"]
+ai = ["torch", "torchvision", "lpips"]
+gui = ["pyqt5", "matplotlib"]
+all = ["requests", "matplotlib", "torch", "torchvision", "lpips", "pyqt5"]
+
+[project.scripts]
+sebp = "sebp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/erikcik/SightEngine-Bypasser"
+Source = "https://github.com/erikcik/SightEngine-Bypasser"
+
+[tool.setuptools]
+# Run `pip install -e .` from the repo root; the editable install puts the
+# checkout on sys.path so `sebp`, `bench`, `eval` import and `configs/` resolves.
+packages = [
+    "sebp",
+    "sebp.image_postprocess",
+    "sebp.image_postprocess.utils",
+    "bench",
+    "eval",
+    "eval.detectors",
+]

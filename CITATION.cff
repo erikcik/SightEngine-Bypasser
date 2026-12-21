@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "SightEngine-Bypasser: a perturbation benchmark for AI-image detectors"
+message: "If you use this software or its measurements, please cite it and the UnMarker paper it draws on."
+type: software
+authors:
+  - alias: erikcik
+repository-code: "https://github.com/erikcik/SightEngine-Bypasser"
+abstract: >-
+  A ComfyUI node pack and Python library that applies camera-like perturbations
+  (sensor simulation, spectral/statistical disruption, controlled Gaussian
+  noise, JPEG recompression) to images, together with a detector-agnostic
+  harness that sweeps perturbation strength and reports an AI-image detector's
+  fragility curve. Intended for measuring and hardening detectors.
+license: AGPL-3.0-or-later
+keywords:
+  - ai-image-detection
+  - adversarial-robustness
+  - image-forensics
+  - benchmark
+references:
+  - type: article
+    title: "UnMarker: A Universal Attack on Defensive Image Watermarking"
+    authors:
+      - family-names: Kassis
+        given-names: Andre
+      - family-names: Hengartner
+        given-names: Urs
+    collection-title: "IEEE Symposium on Security and Privacy (S&P)"
+    year: 2025
+  - type: software
+    title: "Image-Detection-Bypass-Utility"
+    authors:
+      - alias: PurinNyova
+    repository-code: "https://github.com/PurinNyova/Image-Detection-Bypass-Utility"
+    notes: "Upstream project this work is derived from."

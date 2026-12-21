@@ -1,0 +1,10 @@
+# Base (headless) dependencies for the sebp pipeline, CLI, and presets.
+# Optional features live in the other requirements-*.txt files and in the
+# pyproject extras (eval / bench / ai / gui).
+numpy
+pillow
+scipy
+scikit-image
+opencv-python
+piexif
+pyyaml
