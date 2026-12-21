@@ -7,21 +7,50 @@ and does not do is part of using it honestly.
 
 A number produced by `eval/` or `bench/` is: *the AI-probability one named
 detector reported for one set of images, processed at one preset, on one date.*
-It is a dated snapshot of one vendor's pixel classifier. It is **not**:
+It is a dated snapshot of one detector's pixel classifier. It is **not**:
 
 - a general statement that "AI images are undetectable",
 - a property of the images themselves,
 - stable over time (vendors update models; scores drift),
-- transferable to other detectors without re-measuring.
+- transferable to other detectors without re-measuring - and, on the evidence,
+  not transferable across detector families at all: the `standard` preset that
+  flips 11/11 on the SDXL classifier flips 1/9 on the CLIP-semantic
+  UniversalFakeDetect.
+
+The published measurements carry further limits of their own:
+
+- **Single date.** Every number was taken on 2026-12-22. Nothing here shows
+  how they move as models are retrained.
+- **Two open detectors.** The per-cue findings rest on `Organika/sdxl-detector`
+  and UniversalFakeDetect (CLIP:ViT-L/14) only, on 20 subjects, with flips
+  counted over each detector's baseline-flagged subset (11 and 9).
+- **Generator mismatch.** The subjects are Stable-Diffusion-v1.4-era images from
+  diffusiondb; the primary detector is trained on SDXL output. That mismatch is
+  why only 11/20 (SDXL) and 9/20 (UFD) read "AI" at baseline, and the flip
+  counts should be read against it.
+- **Unreliable primary detector.** On 3 real public-domain photos the SDXL
+  detector calls two "AI" (p 0.999 and 0.895); UniversalFakeDetect calls none.
+  Its baseline flags and its flips both carry that unreliability.
+- **Four-image vendor snapshot.** The SightEngine numbers come from the public
+  web demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 4
+  subjects, 0/4 flipped, and no real-photo or re-encode controls. The
+  panel-to-API field mapping and the model version are unverified. It is one
+  dated data point, not a measurement of the vendor's model.
 
 ## What the pipeline can affect
 
 It operates on pixels, so it can affect detectors that read pixels: frequency
 fingerprints, texture statistics, learned CNN features, noise-floor cues. The
-central hypothesis (see [how-it-works.md](how-it-works.md)) is that moderate
-Gaussian noise plus a JPEG round-trip degrades frequency-fingerprint detectors.
-`bench/` is how you check whether that is true for a given detector and at what
-strength.
+project's original hypothesis - moderate Gaussian noise plus a JPEG round-trip
+degrades frequency-fingerprint detectors - is not what the 2026-12-22
+measurements show (see [how-it-works.md](how-it-works.md)). Gaussian noise is a
+partial cue (in the preset matrix, switching it off costs at most one flip);
+camera/JPEG alone is the
+weakest cue on the SDXL detector; FFT reshaping and the combination of stages
+carry the collapse; and the cues are non-additive (on UniversalFakeDetect,
+camera/JPEG alone flips 5/9 and adding FFT returns it to 0/9). Which cues move a
+detector, and whether it moves at all, depends on its family. `bench/` is how
+you check that for a given detector and preset.
 
 ## What the pipeline cannot affect
 

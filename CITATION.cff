@@ -6,11 +6,13 @@ authors:
   - alias: erikcik
 repository-code: "https://github.com/erikcik/SightEngine-Bypasser"
 abstract: >-
-  A ComfyUI node pack and Python library that applies camera-like perturbations
-  (sensor simulation, spectral/statistical disruption, controlled Gaussian
-  noise, JPEG recompression) to images, together with a detector-agnostic
-  harness that sweeps perturbation strength and reports an AI-image detector's
-  fragility curve. Intended for measuring and hardening detectors.
+  A benchmark for measuring where AI-image detectors are brittle, so they can
+  be hardened. A detector-agnostic harness sweeps perturbation strength and
+  reports a detector's fragility curve, measured and reported per detector
+  family. The perturbations come from a ComfyUI node pack and Python
+  library that apply a multi-stage, camera-like pipeline to images: FFT
+  spectral reshaping, Gaussian sensor noise, and physical-camera simulation
+  with JPEG recompression.
 license: AGPL-3.0-or-later
 keywords:
   - ai-image-detection
