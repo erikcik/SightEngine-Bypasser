@@ -8,6 +8,23 @@ The numbers referenced below are produced by running `bench/` and `eval/`
 against your own model. Where this document says `<pending>`, it is waiting on a
 measured fragility curve; fill it from your run and keep the date.
 
+## Headline: break the detector, then buy it back
+
+The single most useful number here, measured on the primary detector
+(`Organika/sdxl-detector`): its recall on laundered fakes collapses, and a
+retrain on the *same* laundering recovers it.
+
+| SDXL head | clean fake recall | post-laundering fake recall |
+|---|---|---|
+| original (released) | 0.60 | **0.05** |
+| hardened (retrained on laundered augmentation) | 0.85 | **0.85** |
+
+Caveat: "hardened" freezes the ViT backbone and retrains a linear head on CLS
+features over an 80/20 real (`cats_vs_dogs`) / fake (`diffusiondb`) split, with
+the standard-preset laundering as augmentation; a full fine-tune should do at
+least as well. Data:
+`results/open-organika-sdxl-detector-20261222/harden_results.json`.
+
 ## 1. Which cue collapses under which perturbation
 
 Run `python -m bench.run_bench --detector <yours> --sigmas 0,0.004,0.008,0.012,0.02,0.035,0.05`
@@ -18,8 +35,34 @@ and read the curve. Typical structure to look for:
   noise raises the noise floor across the high-frequency band; a JPEG cycle then
   removes residual periodic structure. If your detector's AI-probability drops
   sharply as sigma crosses some threshold, it is relying on this cue.
-  Measured collapse point for the example detector: `<pending: sigma at which
-  mean AI-prob crosses 0.5>`.
+  Measured (2026-12-22, `Organika/sdxl-detector`, 20 diffusiondb subjects, 11
+  flagged at baseline, mean p(AI) 0.98): there is **no Gaussian-noise collapse
+  threshold** - the detector is already below 0.5 at sigma = 0 (full preset with
+  noise *off*: mean p 0.98 -> 0.06, 10/11 flipped). Per-cue mean p(AI) over the
+  flagged subset: noise-only 0.55 (5/11 flip), fft-only 0.46 (5/11),
+  camera/JPEG-only 0.80 (2/11, the **weakest** cue), full-minus-noise 0.15
+  (9/11), full standard 0.005 (11/11). So the collapse is driven by FFT reshaping
+  and the *combination* of stages, not by Gaussian noise and not by JPEG alone -
+  which corrects the "noise + JPEG laundering" hypothesis in the README. The
+  second-arm detector (`UniversalFakeDetect`, CLIP:ViT-L/14) barely moves under
+  the full pipeline (1/9 flipped) and its cues partly cancel (camera-only 5/9, but
+  +FFT back to 0/9), so **fragility is detector-specific: measure per detector,
+  never pool.** Raw per-cue data:
+  `results/open-organika-sdxl-detector-20261222/mechanism.json`.
+- **Vendor snapshot (SightEngine `genai`, dated, keyless).** A third, black-box
+  data point confirms the "measure per detector" point from the resistant side.
+  Measured 2026-12-22 through SightEngine's public web demo (unauthenticated,
+  non-affiliated, model version whatever was live that day; GenAI panel score,
+  API field mapping unverified): on **N = 4** diffusiondb subjects all flagged
+  AI-generated at baseline (mean GenAI 0.945), the full `standard` preset left
+  **0/4 flipped**, mean 0.945 → 0.890 (Δ −0.055). So `genai` behaves like
+  `UniversalFakeDetect`, **not** like the SDXL classifier - it resists the same
+  pixel-level laundering that collapses the frequency-fingerprint head. Scope is
+  thin on purpose: the anonymous demo caps at 8 checks (spent on 4×before/after),
+  so false-positive and re-encode controls are **unmeasured** and there is no
+  per-σ curve; a keyed rerun (free tier, 50/day) would supply both. Data:
+  `results/vendor-sightengine-20261222/`; disclosure draft:
+  `disclosure/sightengine-report.md`.
 - **Texture-statistic detectors** (GLCM/LBP-style second-order features) move
   under the GLCM/LBP normalization stages when a real-photo reference is
   supplied, and under the camera simulation.
@@ -87,3 +130,31 @@ Robustness is not a one-time checkbox. Re-run the sweep after each retrain,
 keep the dated `results.json`, and watch the collapse point move. The intended
 end state is a detector whose fragility curve stays flat across the sigma range
 this tool sweeps.
+
+## 6. What the per-cue measurement here implies (2026-12-22)
+
+The ablation in `results/open-organika-sdxl-detector-20261222/mechanism.json`
+sharpens the augmentation advice above from "add these perturbations" to:
+
+- **Augment per cue, not per single perturbation.** Gaussian noise alone flips
+  only 5/11 of the primary detector's eligible subjects; training against noise
+  alone teaches the *wrong* invariance and misses the cue that actually carries
+  the collapse (FFT/spectral reshaping, and the combinations). Put each cue -
+  spectral reshaping, JPEG/camera, noise - **and their combinations** in the
+  augmentation set. The noise-on/off ladder confirms this directly: with the
+  Gaussian stage **disabled** the `standard` preset still flips 10/11 (vs 11/11
+  with noise on), and at the `light` preset the flip count is identical with or
+  without noise (3/11) - the **preset level (camera/FFT/JPEG strength), not the
+  noise term, sets the collapse**. A detector hardened only against Gaussian
+  noise would keep its exposure to the cue that does the work. Noise-off runs:
+  `results/open-organika-sdxl-detector-{light,standard,aggressive}-nonoise-20261222/`.
+- **Augment per detector family.** The same pipeline collapses the SDXL
+  classifier (11/11) but barely moves the CLIP-semantic probe (1/9). A curriculum
+  tuned to one family's weak cue does nothing for another's; measure and augment
+  each family to its own weak cue.
+- **Non-additivity breaks single-cue ensembles.** Cues interact and can cancel:
+  on the CLIP probe, camera-only flips 5/9 but adding FFT restores it to 0/9. An
+  ensemble of heads that all read the *same* cue type is therefore not a defence -
+  the attacker picks the cue, or cue combination, the whole ensemble shares.
+  Ensemble across *independent* cue types and validate against cue combinations,
+  not single axes.

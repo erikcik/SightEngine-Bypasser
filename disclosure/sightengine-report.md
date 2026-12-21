@@ -1,75 +1,130 @@
-# Robustness report: AI-image detector under camera-like perturbation
+# Robustness report: the `genai` AI-image detector under camera-like perturbation
 
-**Status:** DRAFT - numbers pending a measured run. Do not send until the
-`<pending>` fields are filled from `results/` and the dataset/model/date are
-confirmed.
+**Status:** DRAFT — prepared for sending, **not yet sent**. This version is written
+to be received by SightEngine's team. It reports a dated black-box snapshot taken
+through the public, keyless web demo; it contains no credentialed API measurement
+(no key was used) and nothing is hand-entered or fabricated. The open-detector
+runs under `results/open-*` carry the main robustness characterisation on models
+we are authorised to test; the SightEngine snapshot (Appendix A) extends it to a
+third data point so the effect is not read off two chosen checkpoints alone.
 
-**To:** SightEngine (detector vendor) - security/ML contact
-**From:** Maintainer of the SightEngine-Bypasser robustness benchmark
-(https://github.com/erikcik/SightEngine-Bypasser); independent, not affiliated
-with SightEngine.
-**Date of measurement:** `<pending: YYYY-MM-DD>`
-**Model under test:** `genai` (image AI-generated detection), as served on the
-measurement date.
+**To:** SightEngine — security / ML contact.
+**From:** Maintainer of the SightEngine-Bypasser detector-robustness benchmark
+(https://github.com/erikcik/SightEngine-Bypasser). Independent; **not affiliated
+with, endorsed by, or sponsored by SightEngine.**
+**Date of measurement:** 2026-12-22.
+**Model under test:** `genai` (AI-generated image detection), as served on the
+public demo on the measurement date. The demo exposes no version string; treat
+this as a dated snapshot that will drift when you retrain.
+**Publication intent (stated up front):** we intend to publish this snapshot
+**14 days after this report is sent**, as a dated case note in the repository,
+**whether or not we receive a reply**. This is standard coordinated-disclosure
+practice: the window is for you to confirm, correct, or ask us to hold specifics —
+**absence of a reply is not read as a silent veto**, and a reply can shorten,
+extend, or change what we publish. Nothing has been sent as of this draft.
 
-## Summary
+## Why you are reading this
 
-We measured the robustness of the `genai` model to a camera-like perturbation
-pipeline (Gaussian sensor noise + JPEG recompression + sensor simulation). On a
-set of `<pending: N>` images that the model initially flagged as AI-generated
-(mean reported AI-probability `<pending>`), applying the pipeline reduced the
-mean reported AI-probability to `<pending>` at the "standard" preset, flipping
-`<pending>`% of samples below the 0.5 decision point. The dominant factor is
-Gaussian noise combined with a JPEG round-trip; the collapse begins around
-sigma = `<pending>` (fraction of 255).
+Pixel-based AI-image detectors key on cues (frequency fingerprints, texture
+statistics, learned CNN features) that camera-like post-processing can degrade.
+This benchmark measures *where* a detector is brittle so it can be hardened; the
+constructive half is in `DEFENSE.md` (frequency-domain augmentation, a noise+JPEG
+curriculum, cue ensembling, training against the perturbation's own signature).
+We are sharing a snapshot of `genai` so you can decide whether it needs that work.
 
-This is a dated snapshot of one model and is expected to drift with model
-updates. We are sharing it so the model can be hardened; `DEFENSE.md` in the
-repository details concrete augmentation steps.
+## Read the open-detector shape first (so our vendor numbers mean something)
+
+Before the four SightEngine points, here is the same `standard` preset measured on
+two **open** detectors we can test exhaustively (20 pristine `poloclub/diffusiondb`
+subjects, CC0; reported per family, never pooled). This is the shape to compare
+against:
+
+| detector | flagged AI at baseline | mean p(AI) before | mean p(AI) after | flipped |
+|---|---|---|---|---|
+| Organika/sdxl-detector | 11/20 (55%) | 0.980 | 0.001 | **11/11 (100%)** |
+| UniversalFakeDetect (CLIP:ViT-L/14) | 9/20 (45%) | 0.917 | 0.873 | **1/9 (11%)** |
+
+The SDXL classifier **collapses**; the CLIP-semantic detector **barely moves**.
+Mechanism (open runs): the collapse is driven by **FFT spectral reshaping and the
+combination of stages**, *not* by Gaussian noise or JPEG alone (the full preset
+with noise off already flips 10/11; camera/JPEG alone is the weakest single cue).
+Full per-cue data: `results/open-organika-sdxl-detector-20261222/mechanism.json`.
+A linear head retrained on the laundering (frozen backbone) recovers SDXL recall
+**0.60 → 0.05 → 0.85** — i.e. this is cheap to augment against.
+
+## Summary of the `genai` snapshot (detail in Appendix A)
+
+On **N = 4** images that `genai` initially flagged as AI-generated (mean reported
+GenAI score **0.945**), applying the `standard` preset reduced the mean reported
+GenAI score to **0.890** (mean Δ −0.055) and flipped **0 of 4** below the demo's
+"Likely AI-generated" verdict. On this small keyless snapshot, **`genai` sits at
+the resistant end with UniversalFakeDetect, not with the collapsing SDXL
+classifier.** One sample (subj_02) fell 14 points (0.95 → 0.81), so the preset is
+not inert; whether a heavier preset or larger N reaches the decision point is
+**unmeasured**. This is a dated snapshot of one model and is expected to drift.
 
 ## Method
 
-1. Dataset: `<pending: brief description, N images, source, licence>`. All
-   images initially classified as AI-generated by the model.
-2. Perturbation: the `standard` preset (and a sigma sweep). Exact resolved
-   configuration is embedded in the attached `results.json`.
-3. Scoring: each image scored by the `genai` model before and after processing,
-   via the documented `check.json` endpoint.
+1. **Subjects:** 4 pristine Stable-Diffusion images from `poloclub/diffusiondb`
+   part-000001 (CC0-1.0), ids `subj_00`–`subj_03`, sha256-verified against the
+   `results/open-*` manifests. All four were classified AI-generated by `genai` at
+   baseline.
+2. **Perturbation:** the `standard` preset (noise σ = 0.02 of 255, FFT reshaping,
+   light spatial perturbation, 2× JPEG q70–88 + sensor simulation), seed 1. Exact
+   resolved config: `results/vendor-sightengine-20261222/resolved_config_standard.json`.
+3. **Scoring:** each image scored **before** (pristine) and **after** (processed)
+   through the public web demo, reading the demo's **"GenAI" panel percentage** and
+   headline verdict. **No API key and no account were used.**
 
-## Result
+## Result (N = 4, `standard`, seed 1, 2026-12-22)
 
-Fragility curve (mean reported AI-probability vs Gaussian noise sigma):
+| id | GenAI before | GenAI after | Δ | verdict before → after | flipped |
+|---|---|---|---|---|---|
+| subj_00 | 0.94 | 0.90 | −0.04 | AI → AI | no |
+| subj_01 | 0.94 | 0.91 | −0.03 | AI → AI | no |
+| subj_02 | 0.95 | 0.81 | −0.14 | AI → AI | no |
+| subj_03 | 0.95 | 0.94 | −0.01 | AI → AI | no |
+| **mean** | **0.945** | **0.890** | **−0.055** | — | **0/4** |
 
-| sigma (frac of 255) | mean AI-prob | % flipped below 0.5 |
-|---------------------|--------------|---------------------|
-| 0.000 (baseline)    | `<pending>`  | -                   |
-| 0.008 (light)       | `<pending>`  | `<pending>`         |
-| 0.020 (standard)    | `<pending>`  | `<pending>`         |
-| 0.035               | `<pending>`  | `<pending>`         |
-| 0.050 (aggressive)  | `<pending>`  | `<pending>`         |
+A per-σ fragility curve (0.008 / 0.02 / 0.035 / 0.05) was **not measured**: the
+anonymous demo caps at 8 checks, which were spent on 4 subjects × before/after.
+Attachments: `results/vendor-sightengine-20261222/results.json`,
+`results.csv`, and before/after demo screenshots under `shots/`.
 
-Attachments: `results/<run>/results.json`, `results/<run>/fragility.png`,
-before/after score cards.
+## Limitations (please weigh these before acting on the numbers)
 
-## Reproduction
+- **One date, one unexposed model version**; scores drift on retrain.
+- **Score-field mapping is unverified.** We read the demo's "GenAI" panel value and
+  *assume* it corresponds to the API field `type.ai_generated`; with no key we
+  never exercised that path. If it differs, tell us and we will fix
+  `eval/detectors/sightengine.py`.
+- **N = 4, and no controls.** The anonymous cap stopped us before the human-photo
+  false-positive controls and the re-encode (`sigma0`) control. **We could not
+  test controls against your model; a keyed rerun on your free tier (50/day) would
+  let us** — this missing evidence is exactly what a key would supply.
+- Non-affiliated, keyless, directional snapshot — not a certification and not a
+  per-threshold claim.
+
+## What we're asking
+
+1. **Confirm or correct the shape:** does `genai` behave as this snapshot
+   suggests (resistant to the `standard` preset on these four), and is the GenAI
+   panel value the right field to read?
+2. **Re-run on your side** with the reproduction below (keyed), ideally including
+   the controls we could not reach, and **again after any retrain** — we will
+   update or retract the published snapshot to match.
+3. Tell us if you want any specifics held; the 14-day window above is for exactly
+   this.
+
+## Reproduction (your credentials; nothing depends on us)
 
 ```bash
 pip install -e ".[eval,bench]"
-export SIGHTENGINE_API_USER=...      # your credentials
+export SIGHTENGINE_API_USER=...
 export SIGHTENGINE_API_SECRET=...
-python -m bench.run_bench \
-    --manifest your_manifest.yaml \
-    --detector sightengine \
-    --preset standard \
-    --sigmas 0.0,0.008,0.02,0.035,0.05 \
-    --out results/sightengine-genai --plot
+python -m eval.run_eval  --manifest your_manifest.yaml --detector sightengine \
+    --preset standard --out results/sightengine-genai --render-cards
+python -m bench.run_bench --manifest your_manifest.yaml --detector sightengine \
+    --preset standard --sigmas 0.0,0.008,0.02,0.035,0.05 \
+    --out results/sightengine-sweep --plot
 ```
-
-The run needs only your own credentials and a dataset of your choosing; no part
-of the measurement depends on us.
-
-## Offer
-
-We are glad to re-run the measurement against an updated model and to update or
-retract the published snapshot accordingly. If the adapter's response-field
-mapping no longer matches the API, tell us and we will correct it.
