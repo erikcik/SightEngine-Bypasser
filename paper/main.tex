@@ -70,9 +70,9 @@ refitting the SDXL head in false positives on photographs.
 
 Clipping in the earlier Fourier reconstruction overexposed the images and
 inflated the SDXL effect enough to make spectral reshaping appear dominant,
-but the corrected standard outputs retain photographic detail at roughly
-half the mean LPIPS on the SDXL subset (0.391 versus 0.814, with SSIM
-rising from 0.341 to 0.658).
+but the corrected standard outputs retain photographic detail. On the SDXL
+subset, mean LPIPS fell from 0.814 to 0.391 and SSIM rose from 0.341 to
+0.658 (pre-fix values from \texttt{653723b:paper/data/sweep.tex}).
 
 \section{Related work}
 \label{sec:related}
@@ -133,7 +133,7 @@ that writes the final result.
   camera/.style={stage,fill=black!6},
   ar/.style={-{Stealth[length=1.6mm]},shorten >=0.5pt,shorten <=0.5pt}]
 \node[stage] (src) {Original RGB\\image};
-\node[stage,right=of src] (fft) {FFT reshaping\\with DC retained};
+\node[stage,right=of src] (fft) {FFT reshaping\\with DC restored};
 \node[stage,right=of fft] (noise) {Gaussian\\noise $\sigma$};
 \node[stage,right=of noise] (pert) {Uniform\\perturbation};
 \node[camera,below=of pert] (cfa) {Bayer, colour\\shift, vignette};
@@ -166,8 +166,9 @@ the target-to-source ratio to $[0.2,5]$ and interpolates it back onto the
 frequency grid. A radial weight concentrates magnitude adjustment at small
 radii and tapers it near $r=0.25$. Phase jitter increases at larger radii.
 The corrected implementation (\texttt{0a9f83f}) sets the radial multiplier
-at zero frequency (DC) to one and restores each reconstructed channel's
-mean and standard deviation to the input values before blending. The FFT
+at zero frequency (DC) to one before magnitude randomness jitters it,
+then cancels the DC shift by restoring each channel's input mean and
+standard deviation before blending. The FFT
 ablation tests magnitude and phase changes together. It cannot identify
 the effect of a particular spectral peak.
 
@@ -234,7 +235,7 @@ Parameter & Light & Standard & Aggressive \\
 \midrule
 Gaussian $\sigma$ (fraction of 255) & 0.008 & 0.020 & 0.050\\
 Gaussian standard deviation (8-bit levels) & 2.04 & 5.10 & 12.75\\
-FFT cutoff / strength & 0.6 / 0.5 & 0.6 / 0.8 & 0.5 / 0.9\\
+FFT cutoff\textsuperscript{a} / strength & 0.6 / 0.5 & 0.6 / 0.8 & 0.5 / 0.9\\
 Magnitude randomness / phase jitter & 0.03 / 0.05 & 0.07 / 0.10 & 0.12 / 0.20\\
 Radial smoothing & 2 & 2 & 3\\
 Uniform magnitude $m$ & 0.006 & 0.010 & 0.020\\
@@ -246,7 +247,11 @@ Motion kernel (pixels) & 1 & 1 & 2\\
 JPEG cycles & 1 & 2 & 4\\
 JPEG quality & 88--96 & 70--88 & 43--75\\
 \bottomrule
-\end{tabular*}
+\end{tabular*}\par
+\noindent\parbox{\linewidth}{\footnotesize
+\textsuperscript{a}The FFT cutoff has no effect in the current code.
+\texttt{fourier\_pipeline.py:121} checks for a global \texttt{cutoff},
+but the parameter is local.}
 \end{table}
 
 \section{Evaluation protocol}
@@ -289,6 +294,8 @@ We use learned perceptual image patch similarity (LPIPS) with AlexNet
 (SSIM) \citep{wang2004image}. Lower LPIPS and higher SSIM indicate greater
 similarity. Both measures cover the final save. We average them over each
 detector's eligible subjects and also report overall means at two settings.
+For comparison, the pre-fix SDXL means at $\sigma=0.020$ were 0.814 for
+LPIPS and 0.341 for SSIM (\texttt{653723b:paper/data/sweep.tex}).
 
 \paragraph{Hardening.}
 A separate, balanced corpus supplies 80 training and 20 test images per
