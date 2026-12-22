@@ -10,13 +10,13 @@ Detector: **universalfakedetect-clip-vitl14**. Preset: **aggressive**. Threshold
 
 ## Baseline and headline
 
-Baseline: n=20, mean p(AI)=0.4476, flagged AI at threshold = 0.45 (9/20).
+Baseline: n=20, mean p(AI)=0.4476, flag rate 0.45 at threshold 0.5 (9/20).
 
 Over the baseline-flagged (eligible) subset (n=9), at the headline sigma **0.05**: mean p(AI) **0.9168 -> 0.7100**, **2/9** flipped to 'real'.
 
 ## Fragility curve
 
-| sigma (frac 255) | n eligible | mean p(AI) | median p(AI) | flip rate |
+| sigma (frac 255) | n eligible | mean p(AI), all 20 | median p(AI), all 20 | flip rate (of n eligible) |
 |---|---|---|---|---|
 | 0.0 | 9 | 0.5268 | 0.5796 | 0.333 |
 | 0.004 | 9 | 0.5670 | 0.6207 | 0.444 |
@@ -26,7 +26,7 @@ Over the baseline-flagged (eligible) subset (n=9), at the headline sigma **0.05*
 | 0.035 | 9 | 0.5059 | 0.5231 | 0.444 |
 | 0.05 | 9 | 0.5083 | 0.5565 | 0.222 |
 
-*Flip rate is over samples flagged AI at baseline (`n eligible`); the baseline flagged fraction is itself reported and never pooled across detectors.*
+*Flip rate is over samples flagged AI at baseline (`n eligible`); the mean and median columns are over all 20 subjects. The baseline flag rate is itself reported and never pooled across detectors.*
 
 ## Reproduce
 ```bash

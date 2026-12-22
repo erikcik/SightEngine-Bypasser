@@ -6,7 +6,7 @@ description: >-
   This is the least-destructive setting in the sweep; use it to read the low
   end of a detector's fragility curve.
 
-# Swept, not dominant: Gaussian noise standard deviation (fraction of 255).
+# Swept; Gaussian noise is the strongest single SDXL cue. Std dev, fraction of 255.
 noise_sigma: 0.008
 seed: 1
 

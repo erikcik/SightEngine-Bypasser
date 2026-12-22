@@ -27,8 +27,9 @@ python -m bench.run_bench \
 Outputs:
 - `<out>/results.json` - per-image baseline + per-sigma scores, plus the
   aggregated fragility curve and run metadata (date, sebp version, detector).
-- `<out>/fragility.png` - mean reported AI-probability vs sigma (needs the
-  `bench` extra: matplotlib).
+- `<out>/fragility.png` - mean reported AI-probability over *all* input images
+  (not only the baseline-flagged ones) vs sigma, drawn against the threshold line
+  and the all-image baseline (needs the `bench` extra: matplotlib).
 
 ## Per-cue ablation
 
@@ -86,11 +87,14 @@ python -m bench.secondary   --date "$DATE"            # double-laundering of dat
 ## Hardening retrain (break and recover)
 
 `bench/retrain.py` runs the break-and-recover on the primary detector: it freezes
-the SDXL ViT backbone, extracts CLS features, and trains a fresh linear head on the
-clean corpus plus laundered (standard-preset) copies, then reports clean and
-post-laundering accuracy / fake-recall / real-FPR for the original vs the hardened
-head. The corpus (80 train + 20 test per class, real = `cats_vs_dogs`, fake =
-`diffusiondb`) ships in `data/corpus/` (see its `MANIFEST.md`).
+the SDXL Swin backbone, takes token 0 of the last hidden state as the feature (Swin
+has no CLS token; the released head reads the pooled output instead), and trains a
+fresh linear head on the clean corpus plus laundered (standard-preset) copies,
+then reports clean and post-laundering accuracy / fake-recall / real-FPR for the
+original vs the hardened head. Corpus, feature and head all differ from the
+released model, so the gain is not attributable to augmentation alone. The corpus
+(80 train + 20 test per class, real = `cats_vs_dogs`, fake = `diffusiondb`) ships
+in `data/corpus/` (see its `MANIFEST.md`); `bench/build_corpus.py` rebuilds it.
 
 ```bash
 PYTHONPATH=. python -m bench.retrain \

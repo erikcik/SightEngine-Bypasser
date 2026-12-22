@@ -8,10 +8,11 @@ Each exposes the repo contract: ``name`` + ``score(path) -> {"ai_probability", "
   AIDetector    umm-maybe/AI-image-detector   (fallback image classifier)
   UFDDetector   UniversalFakeDetect, CLIP:ViT-L/14 linear probe (Ojha et al.)
 
-UFDDetector is the study's SECOND ARM: by design it flags far fewer modern
-diffusion images at baseline than the SDXL detector, and it resists the pixel
-laundering that collapses the SDXL detector - that per-family difference is a
-result, not a bug, so its numbers are always reported separately, never pooled.
+UFDDetector is the study's SECOND ARM. Post-fix (2026-12-22) it flags 9/20
+subjects at baseline (SDXL: 11/20), and its strongest single cue is camera/JPEG
+(5/9) where the SDXL detector's is Gaussian noise (5/11); the `standard` preset
+flips 4/9 here and 7/11 there. That per-detector difference is a result, not a
+bug, so its numbers are always reported separately, never pooled.
 
 HF classifier weights load over the working ``resolve`` path (hf_transfer / xet
 disabled). The UFD CLIP:ViT-L/14 backbone is the original OpenAI checkpoint,

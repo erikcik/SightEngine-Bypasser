@@ -9,7 +9,7 @@ Unposted drafts (LinkedIn, X) about this benchmark. Nothing here has been posted
   only for comparison; do not quote it as current.
 - **The vendor figure is N=3, keyless, and weak.** SightEngine's `genai` result
   (0/3 flipped, 0.943 to 0.930, one subject unmoved) comes from the public web
-  demo's anonymous cap — 3 complete pairs and a gated fourth, no account, no API
+  demo, cut short by its anonymous cap (7 of 8 checks completed) - 3 complete pairs and a gated fourth, no account, no API
   key, no controls. Any post that quotes it must say so; never present it as a
   measured vendor robustness figure, pool it with the open numbers, or drop the
   cap and the JPEG-plus-fabricated-EXIF confound.

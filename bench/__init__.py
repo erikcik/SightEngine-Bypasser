@@ -3,11 +3,12 @@ bench - a detector-agnostic robustness harness.
 
 Point it at *your* AI-image detector, sweep the perturbation strength, and read
 back a fragility curve (mean reported AI-probability and flip rate versus
-Gaussian-noise sigma). The sigma is swept, not dominant: on the primary
-measured detector the spectral stage carries the collapse and noise is a partial
-cue, so attribute a drop per cue with ``python -m bench.ablate``. Nothing here is
-specific to any one vendor; SightEngine is only the worked example wired up
-under eval/detectors/.
+Gaussian-noise sigma). Sigma is the swept variable, and on the primary measured
+detector (Organika/sdxl-detector, post-fix) Gaussian noise is also the strongest
+single cue (noise-only 5/11, FFT-only 1/11), while on UniversalFakeDetect
+camera/JPEG is; attribute a drop per cue with ``python -m bench.ablate``. Nothing
+here is specific to any one detector or vendor; the open detectors and a
+SightEngine API adapter are wired up under eval/detectors/.
 
 The harness never ships measured numbers. It produces them from whatever
 detector you plug in.

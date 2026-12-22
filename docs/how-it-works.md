@@ -1,10 +1,11 @@
 # How it works
 
-This document describes the perturbation pipeline and what the post-fix 2026-12-22
-measurements found about which of its stages carry a detector's verdict. It is
-written for people who build or study AI-image detectors.
+This document describes the perturbation pipeline and what the post-fix
+measurements on 22 December 2026 found about which of its stages move a
+detector's verdict. It is written for people who build or study AI-image
+detectors.
 
-## What the post-fix 2026-12-22 measurements found
+## What the post-fix measurements on 22 December 2026 found
 
 Many AI-image detectors lean on a *frequency fingerprint*: generative models
 (GANs, diffusion) leave characteristic, often periodic traces in an image's
@@ -24,22 +25,25 @@ flip counts over each detector's baseline-flagged subset, never pooled;
 `results/open-organika-sdxl-detector-20261222-postfix/mechanism.json` and the README
 Results section):
 
-- **Gaussian noise is the driver for the SDXL detector.** Against
-  `Organika/sdxl-detector`, noise alone flips 5/11 (mean p(AI) 0.98 -> 0.55), and
-  with the noise stage disabled the `standard` preset flips only 3/11 (mean p
-  0.98 -> 0.71) - without the Gaussian term the pipeline barely moves it.
-- **FFT spectral reshaping alone is near-inert.** FFT alone flips 1/11 (mean p
-  0.94) on the SDXL detector and 0/9 on UFD; the full pipeline minus noise flips
-  only 2/11 (mean p 0.81). The pre-fix set showed FFT "dominating" (5/11, and
+- **Gaussian noise is the strongest single cue for the SDXL detector.** Against
+  `Organika/sdxl-detector`, noise alone flips 5/11 (mean p(AI) 0.98 -> 0.55). With
+  the noise stage disabled the `standard` preset still flips 3/11 (mean p
+  0.98 -> 0.71, JPEG save; 2/11 in the PNG ablation) - fewer than the 7/11 with
+  noise on, but not zero.
+- **FFT spectral reshaping alone is the weakest stage.** FFT alone flips 1/11 (mean
+  p 0.94) on the SDXL detector and 0/9 on UFD; the full pipeline minus noise flips
+  2/11 (mean p 0.81). The pre-fix set showed FFT "dominating" (5/11, and
   full-minus-noise 9/11) - that was a brightness-bug artifact, now removed.
-- **Camera + JPEG is the weakest cue for SDXL but the strongest for UFD.** On the
-  SDXL detector camera/JPEG alone flips only 2/11 (mean p 0.80); on
-  `UniversalFakeDetect` (CLIP:ViT-L/14) it is the strongest single cue (5/9), while
-  FFT alone does nothing (0/9). Stages can cancel as well as compound.
-- **Fragility is detector-specific - through different cues.** The `standard`
-  preset dents the SDXL classifier (7/11, mean p 0.98 -> 0.44, via noise) and
-  moves the CLIP-semantic detector (4/9, mean p 0.92 -> 0.61, via camera/JPEG). A
-  result against one detector says nothing about another.
+- **Camera + JPEG is UFD's strongest cue and SDXL's middle one.** On the SDXL
+  detector camera/JPEG alone flips 2/11 (mean p 0.80), between FFT (1/11) and noise
+  (5/11); on `UniversalFakeDetect` (CLIP:ViT-L/14) it is the strongest single cue
+  (5/9), while FFT alone does nothing (0/9). Single-stage counts do not add up:
+  with the spectral and uniform-perturbation stages added, UFD's 5/9 becomes 4/9.
+- **Fragility is detector-specific - with different strongest cues.** The
+  `standard` preset dents the SDXL classifier (7/11, mean p 0.98 -> 0.44; strongest
+  single cue noise) and moves the CLIP-based detector (4/9, mean p 0.92 -> 0.61;
+  strongest single cue camera/JPEG). A result against one detector says nothing
+  about another.
 
 So the useful question is not "at what noise sigma does a detector collapse" but
 which cue moves which detector. The `bench/`
@@ -64,7 +68,7 @@ individually toggled and parameterised by a preset (see
 |    - non-semantic attack (UnMarker; optional, needs torch)   |
 |    - CLAHE local contrast (optional)                         |
 |    - FFT spectral match + phase perturbation                 |
-|      <-- strongest single cue on the SDXL detector           |
+|      <-- weakest single cue on both (SDXL 1/11, UFD 0/9)     |
 |    - GLCM texture normalization (optional, needs reference)  |
 |    - LBP micro-texture normalization (optional, w/ reference)|
 +--------------------------------------------------------------+
@@ -73,7 +77,7 @@ individually toggled and parameterised by a preset (see
 +--------------------------------------------------------------+
 | B. Controlled Gaussian sensor noise                          |
 |    - additive Gaussian noise at sigma (fraction of 255)      |
-|      <-- swept variable, but a partial cue (not the driver)  |
+|      <-- swept variable; strongest single SDXL cue (5/11)    |
 |    - small randomized spatial perturbation                   |
 +--------------------------------------------------------------+
       |
@@ -84,7 +88,7 @@ individually toggled and parameterised by a preset (see
 |    - chromatic aberration, vignette                          |
 |    - read/shot noise, hot pixels, banding, motion blur       |
 |    - JPEG recompression cycle(s)                             |
-|      <-- weakest cue for SDXL, strongest for UFD             |
+|      <-- strongest for UFD (5/9); SDXL 2/11                  |
 +--------------------------------------------------------------+
       |
       v
@@ -104,25 +108,26 @@ the measurements above show it does not do that on its own.
 - **Group A** targets the spectrum and texture statistics directly. FFT phase
   perturbation and spectral matching reshape the magnitude/phase structure that
   frequency-based detectors read; after the brightness fix, however, FFT alone is
-  **near-inert** on both measured detectors (SDXL 1/11, UFD 0/9) - the pre-fix
+  the **weakest** single cue on both measured detectors (SDXL 1/11, UFD 0/9) - the pre-fix
   "strongest single cue" reading was an exposure artifact. GLCM/LBP normalization
   (when a real-photo reference is supplied) nudges second-order texture statistics
   toward those of camera imagery. The non-semantic attack is the UnMarker-style
   optimisation that maximises spectral change under a perceptual budget. CLAHE,
   GLCM, LBP and the non-semantic stage are off in the shipped presets and were not
-  part of the post-fix 2026-12-22 measurements.
-- **Group B** is the swept variable, and the main cue for the SDXL detector.
-  Additive Gaussian noise raises the noise floor across the band where the
-  fingerprint sits; alone it flips the SDXL detector 5/11, and with it switched off
-  the full `standard` preset flips only 3/11 (vs 7/11 on) and `aggressive` 0/11 (vs
-  8/11). So for the SDXL classifier it is the **noise term, not the camera/FFT/JPEG
-  preset level**, that sets the result - the inverse of the pre-fix reading. (UFD,
-  carried by camera/JPEG, stays within ±1 flip of its cue regardless of noise.)
+  part of the post-fix measurements on 22 December 2026.
+- **Group B** is the swept variable, and the strongest single cue for the SDXL
+  detector. Additive Gaussian noise raises the noise floor across the band where
+  the fingerprint sits; alone it flips the SDXL detector 5/11, and with it switched
+  off the full `standard` preset flips 3/11 (vs 7/11 on) and `aggressive` 0/11 (vs
+  8/11) - the inverse of the pre-fix reading. The preset level still matters at
+  equal σ, and not monotonically: `aggressive`'s heavier camera/JPEG (with stronger FFT and spatial settings) cuts SDXL
+  flips relative to `standard` (7 -> 4 at σ=0.02, 11 -> 8 at σ=0.05). The noise
+  switch moves UFD by ±1 flip only.
 - **Group C** is the ecological step: it makes the pixel statistics resemble a
-  real capture-and-share pipeline. Measured alone it is the weakest cue on the
-  SDXL detector (2/11) and the **strongest** on the CLIP-semantic one (5/9). For
-  UFD its JPEG/camera cue is the one that does the work; for SDXL it contributes
-  little on its own.
+  real capture-and-share pipeline. Measured alone it flips 2/11 on the SDXL
+  detector (more than FFT's 1/11, fewer than noise's 5/11) and 5/9 on the
+  CLIP-based UFD, the **strongest** single cue there; with the spectral and uniform-perturbation
+  stages added UFD still flips 4/9.
 
 ## The EXIF caveat
 

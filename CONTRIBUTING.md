@@ -17,9 +17,11 @@ education-only scope. PRs in that direction will be declined.
 
 1. **No invented numbers.** Every figure in the README, `DEFENSE.md`, the
    disclosure draft, or `results/` must come from a runner and ship with its
-   `results.json`. Mark anything unmeasured as `pending`.
-2. **Dated, single-vendor snapshots.** Detector scores drift. Any result states
-   the detector, model, dataset, and date.
+   `results.json`. Mark anything unmeasured as `pending`. The one exception is a
+   vendor demo read keyless (no runner can reach it): say that its values were
+   transcribed by hand, and archive screenshots of the readings.
+2. **Dated, per-detector snapshots.** Detector scores drift. Any result states
+   the detector, model, dataset, and date, and is never pooled across detectors.
 3. **No credentials in the tree.** API keys come from the environment
    (`SIGHTENGINE_API_USER` / `SIGHTENGINE_API_SECRET`). Never commit a `.env`,
    a key, or a captured request containing one.

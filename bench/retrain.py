@@ -1,10 +1,13 @@
 """
 bench.retrain - break-and-recover on the PRIMARY detector (Organika/sdxl-detector).
 
-Break:   the detector's own head collapses on fakes after the standard laundering.
-Recover: freeze the ViT backbone, extract CLS features, and train a fresh linear
-         head on the clean corpus PLUS laundered (augmented) copies. Report clean
-         and post-laundering accuracy for the original head vs the hardened head.
+Break:   the detector's own head drops recall on fakes after the standard laundering.
+Recover: freeze the Swin backbone, take token 0 of the last hidden state (Swin has
+         no CLS token; the released head reads the pooled output instead), and
+         train a fresh linear head on the clean corpus PLUS laundered (augmented)
+         copies. Report clean and post-laundering accuracy for the original head
+         vs the hardened head. Corpus, feature and head all differ from the
+         released model, so the gain is not attributable to augmentation alone.
 
 Corpus (``--corpus``, default ``data/corpus``): real=cats_vs_dogs,
 fake=diffusiondb (see data/corpus/MANIFEST.md), 80 train + 20 test per class.
@@ -179,7 +182,7 @@ def main(argv=None) -> int:
             "laundered_real_fpr": real_fpr(test["laundered"], head),
         },
         "augmentation": "sebp standard preset",
-        "note": "frozen SDXL ViT backbone; linear head on CLS features",
+        "note": "frozen SDXL Swin backbone; linear head on token 0 of the last hidden state (Swin has no CLS token)",
         "limits": [
             "hardens against the training preset only (standard); other presets untested",
             "hardened head raises the photo false-positive rate (see clean_real_fpr)",

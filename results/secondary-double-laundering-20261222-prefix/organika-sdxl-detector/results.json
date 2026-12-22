@@ -10,7 +10,7 @@
   "seed": 1,
   "samples": [
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00001_.png",
+      "image": "data/secondary/ComfyUI_00001_.png",
       "baseline": 0.07708563655614853,
       "scores": {
         "0.0": 1.1586262615992382e-07,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00002_.png",
+      "image": "data/secondary/ComfyUI_00002_.png",
       "baseline": 0.07708563655614853,
       "scores": {
         "0.0": 1.1586262615992382e-07,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00003_.png",
+      "image": "data/secondary/ComfyUI_00003_.png",
       "baseline": 0.2555723190307617,
       "scores": {
         "0.0": 1.3786650754354923e-07,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00004_.png",
+      "image": "data/secondary/ComfyUI_00004_.png",
       "baseline": 0.0009031093795783818,
       "scores": {
         "0.0": 9.011026122607291e-05,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00005_.png",
+      "image": "data/secondary/ComfyUI_00005_.png",
       "baseline": 2.0316612790338695e-05,
       "scores": {
         "0.0": 1.1113455684608198e-06,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00006_.png",
+      "image": "data/secondary/ComfyUI_00006_.png",
       "baseline": 3.664191535790451e-05,
       "scores": {
         "0.0": 7.003364430602232e-07,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00007_.png",
+      "image": "data/secondary/ComfyUI_00007_.png",
       "baseline": 1.2594883855854277e-06,
       "scores": {
         "0.0": 1.0698764185690379e-07,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/inputs/ComfyUI_00008_.png",
+      "image": "data/secondary/ComfyUI_00008_.png",
       "baseline": 0.0006279007066041231,
       "scores": {
         "0.0": 3.2399209430877818e-06,

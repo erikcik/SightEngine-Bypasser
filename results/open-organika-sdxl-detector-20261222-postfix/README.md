@@ -10,13 +10,13 @@ Detector: **organika-sdxl-detector**. Preset: **standard**. Threshold: 0.5. Seed
 
 ## Baseline and headline
 
-Baseline: n=20, mean p(AI)=0.5536, flagged AI at threshold = 0.55 (11/20).
+Baseline: n=20, mean p(AI)=0.5536, flag rate 0.55 at threshold 0.5 (11/20).
 
 Over the baseline-flagged (eligible) subset (n=11), at the headline sigma **0.02**: mean p(AI) **0.9797 -> 0.4389**, **7/11** flipped to 'real'.
 
 ## Fragility curve
 
-| sigma (frac 255) | n eligible | mean p(AI) | median p(AI) | flip rate |
+| sigma (frac 255) | n eligible | mean p(AI), all 20 | median p(AI), all 20 | flip rate (of n eligible) |
 |---|---|---|---|---|
 | 0.0 | 11 | 0.4191 | 0.0814 | 0.273 |
 | 0.004 | 11 | 0.3848 | 0.0222 | 0.273 |
@@ -26,7 +26,7 @@ Over the baseline-flagged (eligible) subset (n=11), at the headline sigma **0.02
 | 0.035 | 11 | 0.0775 | 0.0000 | 0.818 |
 | 0.05 | 11 | 0.0232 | 0.0000 | 1.000 |
 
-*Flip rate is over samples flagged AI at baseline (`n eligible`); the baseline flagged fraction is itself reported and never pooled across detectors.*
+*Flip rate is over samples flagged AI at baseline (`n eligible`); the mean and median columns are over all 20 subjects. The baseline flag rate is itself reported and never pooled across detectors.*
 
 ## Reproduce
 ```bash

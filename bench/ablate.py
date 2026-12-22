@@ -46,6 +46,16 @@ import sebp  # noqa: E402
 from bench.detectors import load_detector  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
+
+
+def _rel(p) -> str:
+    """Repo-relative path when ``p`` is inside the repo, so no machine path is recorded."""
+    try:
+        return str(Path(p).resolve().relative_to(REPO))
+    except ValueError:
+        return str(p)
+
+
 ABLATION_DIR = REPO / "configs" / "ablation"
 
 # Cue name -> preset/config. ``None`` is the unmodified subject (baseline).
@@ -152,7 +162,7 @@ def main(argv=None) -> int:
         "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "sebp_version": sebp.__version__,
         "detectors": specs,
-        "subjects_dir": ns.subjects,
+        "subjects_dir": _rel(ns.subjects),
         "seed": ns.seed,
         "threshold": ns.threshold,
         "save_format": "png",

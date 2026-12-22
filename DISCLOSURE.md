@@ -8,23 +8,29 @@ affected vendor.
 
 Every number in `results/` is a dated snapshot with this scope:
 
-- **One detector.** The worked example is SightEngine's `genai` model. The
-  method generalises to any detector you plug into `bench/`, but a result is
+- **One detector per result.** The measured subjects are two open detectors,
+  `Organika/sdxl-detector` and UniversalFakeDetect (CLIP:ViT-L/14); SightEngine's
+  `genai` model appears only as a dated three-pair case note from its public demo.
+  The method generalises to any detector you plug into `bench/`, but a result is
   only ever about the detector that produced it.
 - **One date.** Detector vendors update models continuously. A score is valid
   for the model as served on the stated date and is expected to drift.
 - **Non-affiliated.** This project is independent of SightEngine and every other
   vendor named. No endorsement is claimed or implied.
-- **Measured, not asserted.** Numbers come from the eval runner against a stated
-  dataset at a stated preset, with the resolved config embedded in the result
-  file. Nothing is hand-entered.
+- **Measured, not asserted.** Open-detector numbers come from the runners in
+  `bench/` and `eval/` against a stated dataset at a stated preset, with the
+  resolved config embedded in the result file. The vendor values are the
+  exception: they were transcribed by hand from the demo's panel, and one reading
+  (subj_02 after) is archived as a screenshot.
 
 ## Coordinated disclosure
 
-The finding for the worked-example detector is being shared with the vendor as a
-robustness report (draft in [`disclosure/sightengine-report.md`](disclosure/sightengine-report.md)).
-The report contains the method, the fragility curve, the exact reproduction
-command, and an offer to re-run after any model change. Publication does not
+The SightEngine case note is being shared with the vendor as a robustness report
+(draft in [`disclosure/sightengine-report.md`](disclosure/sightengine-report.md)).
+The report contains the method, the three before/after pairs, the open-detector
+results for context, the exact reproduction command, and an offer to re-run after
+any model change. It contains no fragility curve for the vendor model: the
+anonymous cap left no room for one. Publication does not
 depend on a reply: the point of publishing is to let detector authors reproduce
 and harden, and the `DEFENSE.md` guidance is addressed to exactly that audience.
 

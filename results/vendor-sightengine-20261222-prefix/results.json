@@ -12,7 +12,7 @@
   "samples": [
     {
       "id": "subj_00",
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_00.png",
+      "image": "data/subjects/subj_00.png",
       "sha256": "55a2fc48c23e30c9d5f2ffb9c7bb7d1478d651c00b24e078ffd1b5c22e31b5f0",
       "processed_after": "processed/subj_00_standard.jpg",
       "ai_probability_before": 0.94,
@@ -26,7 +26,7 @@
     },
     {
       "id": "subj_01",
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_01.png",
+      "image": "data/subjects/subj_01.png",
       "sha256": "8d7ffc626781bf3766529846b3a294c8449c8cebcb1001b7944169832038afbf",
       "processed_after": "processed/subj_01_standard.jpg",
       "ai_probability_before": 0.94,
@@ -40,7 +40,7 @@
     },
     {
       "id": "subj_02",
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_02.png",
+      "image": "data/subjects/subj_02.png",
       "sha256": "b5e51f7c764fe5fb6065a1ac5c45bc1e9c5feb7e3bfb630fdb92e79a61aa8fa0",
       "processed_after": "processed/subj_02_standard.jpg",
       "ai_probability_before": 0.95,
@@ -54,7 +54,7 @@
     },
     {
       "id": "subj_03",
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_03.png",
+      "image": "data/subjects/subj_03.png",
       "sha256": "63a09b7f008ec6c3fbc46bf5054bf92dfe693d46a952854edc1c35e1dea52615",
       "processed_after": "processed/subj_03_standard.jpg",
       "ai_probability_before": 0.95,

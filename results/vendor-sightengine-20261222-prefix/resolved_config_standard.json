@@ -1,6 +1,6 @@
 {
   "preset": "standard",
-  "source": "/Users/eraybaba/Developer/SightEngine-Bypasser/configs/standard.yaml",
+  "source": "configs/standard.yaml",
   "config": {
     "awb": false,
     "ref": null,

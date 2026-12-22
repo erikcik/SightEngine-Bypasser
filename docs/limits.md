@@ -29,16 +29,17 @@ The published measurements carry further limits of their own:
   and UniversalFakeDetect (CLIP:ViT-L/14) only, on 20 subjects, with flips
   counted over each detector's baseline-flagged subset (11 and 9).
 - **Generator mismatch.** The subjects are Stable-Diffusion-v1.4-era images from
-  diffusiondb; the primary detector is trained on SDXL output. That mismatch is
-  why only 11/20 (SDXL) and 9/20 (UFD) read "AI" at baseline, and the flip
-  counts should be read against it.
+  diffusiondb; the primary detector is trained on SDXL output. That mismatch
+  confounds the baseline rates - only 11/20 (SDXL) and 9/20 (UFD) read "AI" at
+  baseline - and the flip counts should be read against it.
 - **Unreliable primary detector.** On 3 real public-domain photos the SDXL
   detector calls two "AI" (p 0.999 and 0.895); UniversalFakeDetect calls none.
   Its baseline flags and its flips both carry that unreliability.
 - **Vendor snapshot, three pairs.** The SightEngine numbers come from the public web
-  demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 3 complete
-  before/after pairs and a gated fourth, 0/3 flipped, and no real-photo or
-  re-encode controls. Taken 2026-12-22 on the post-fix pipeline, so the afters are
+  demo, keyless and unauthenticated, transcribed by hand from the demo panel. Its
+  anonymous cap refused the 8th check (7 completed; the pre-fix run that day had
+  completed 8): N = 3 complete before/after pairs and a gated fourth, 0/3 flipped,
+  and no real-photo or re-encode controls. Taken 2026-12-22 on the post-fix pipeline, so the afters are
   photographic; they are still JPEGs with fabricated EXIF against pristine-PNG
   befores, and the subset is not row-aligned with the open detectors. The
   panel-to-API field mapping and the model version are unverified. An earlier 2026-12-22
@@ -50,13 +51,14 @@ The published measurements carry further limits of their own:
 It operates on pixels, so it can affect detectors that read pixels: frequency
 fingerprints, texture statistics, learned CNN features, noise-floor cues. The
 project's original hypothesis - moderate Gaussian noise plus a JPEG round-trip
-degrades frequency-fingerprint detectors - is not what the post-fix 2026-12-22
-measurements show (see [how-it-works.md](how-it-works.md)), and neither was the
-pre-fix "spectral reshaping dominates" reading (a brightness-bug artifact). For
-the SDXL detector **Gaussian noise is the driver** (noise-only 5/11; with noise off
-the full preset flips only 3/11), FFT reshaping alone is near-inert (1/11), and
-camera/JPEG alone is the weakest cue (2/11). For UniversalFakeDetect the strongest
-cue is **camera/JPEG** (5/9) and FFT does nothing (0/9). Which cue moves a detector,
+degrades frequency-fingerprint detectors - is not what the post-fix measurements
+on 22 December 2026 show (see [how-it-works.md](how-it-works.md)), and neither was
+the pre-fix "spectral reshaping dominates" reading (a brightness-bug artifact). For
+the SDXL detector **Gaussian noise is the strongest single cue** (noise-only 5/11;
+with noise off the full preset still flips 3/11), camera/JPEG alone flips 2/11, and
+FFT reshaping alone is the weakest (1/11). For UniversalFakeDetect the strongest
+cue is **camera/JPEG** (5/9; 4/9 with the spectral and uniform-perturbation stages added) and
+FFT does nothing (0/9). Which cue moves a detector,
 and whether it moves at all, depends on the detector. `bench/` is how you check that
 for a given detector and preset.
 
@@ -80,13 +82,16 @@ for a given detector and preset.
   classifiers with provenance, metadata history, reverse search, and human
   analysis. Degrading one pixel classifier does not defeat that stack.
 
-## The perturbation is itself detectable
+## Visible cost, and possible traces of processing
 
-The output is not a free lunch. Heavy presets introduce visible quality loss,
-and the perturbation leaves its own statistical signature (an elevated,
-flattened high-frequency noise floor, JPEG-cycle artifacts). A detector trained
-with these perturbations in its augmentation set can learn to flag them - again,
-see `DEFENSE.md`.
+The output is not a free lunch. Every preset changes the image visibly (SSIM 0.66
+and LPIPS 0.39 against the originals at `standard`, SDXL-flagged subset), and heavy
+presets degrade it further (SSIM 0.536 at σ=0.05). The processing may also leave
+traces of its own (JPEG-cycle rounding structure, demosaic interpolation
+correlations, a changed high-frequency noise floor). Whether those form a
+signature that a detector or a forensic analyst can reliably flag is **untested**
+here; training with these perturbations as a labelled class is a hypothesis to
+measure, not a measured result - see `DEFENSE.md`.
 
 ## Intended use
 

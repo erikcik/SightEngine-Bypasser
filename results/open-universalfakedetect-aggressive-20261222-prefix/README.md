@@ -1,4 +1,13 @@
-# universalfakedetect-clip-vitl14 — fragility run (20261222-prefix)
+# universalfakedetect-clip-vitl14 - fragility run (20261222-prefix), pre-fix history, not comparable
+
+> **Historical.** This run was produced before the FFT brightness fix
+> (`0a9f83f`), so its processed outputs are over-exposed (mean luminance roughly
+> doubled, SSIM ~0.34) and its numbers are not comparable to the post-fix set.
+> The current run is `results/open-universalfakedetect-aggressive-20261222-postfix/`, measured later
+> the same day after the fix; do not compare or pool the two. These numbers come
+> from the pipeline before `0a9f83f`, run from a scratch checkout whose
+> detector adapter (`hf_detectors`) is now vendored as
+> `eval/detectors/hf_detectors.py`.
 
 Detector: **universalfakedetect-clip-vitl14**. Preset: **aggressive**. Threshold: 0.5. Seed: 1.
 

@@ -97,7 +97,7 @@
       "sdxl-detector",
       "ufd"
     ],
-    "subjects_dir": "/Users/eraybaba/Developer/SightEngine-Bypasser/data/subjects",
+    "subjects_dir": "data/subjects",
     "seed": 1,
     "threshold": 0.5,
     "save_format": "png"

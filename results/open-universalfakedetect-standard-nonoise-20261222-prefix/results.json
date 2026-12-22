@@ -8,140 +8,140 @@
   "seed": 1,
   "samples": [
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_00.png",
+      "image": "data/subjects/subj_00.png",
       "baseline": 0.05017845705151558,
       "scores": {
         "0.0": 0.9791050553321838
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_01.png",
+      "image": "data/subjects/subj_01.png",
       "baseline": 0.05518635734915733,
       "scores": {
         "0.0": 0.9541425704956055
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_02.png",
+      "image": "data/subjects/subj_02.png",
       "baseline": 0.9363830089569092,
       "scores": {
         "0.0": 0.9915004968643188
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_03.png",
+      "image": "data/subjects/subj_03.png",
       "baseline": 0.6154950857162476,
       "scores": {
         "0.0": 0.7111020684242249
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_04.png",
+      "image": "data/subjects/subj_04.png",
       "baseline": 0.8325746655464172,
       "scores": {
         "0.0": 0.9852367043495178
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_05.png",
+      "image": "data/subjects/subj_05.png",
       "baseline": 0.00015966891078278422,
       "scores": {
         "0.0": 0.9955073595046997
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_06.png",
+      "image": "data/subjects/subj_06.png",
       "baseline": 0.012096401304006577,
       "scores": {
         "0.0": 0.9997313618659973
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_07.png",
+      "image": "data/subjects/subj_07.png",
       "baseline": 0.013046485371887684,
       "scores": {
         "0.0": 0.7623337507247925
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_08.png",
+      "image": "data/subjects/subj_08.png",
       "baseline": 0.00534435361623764,
       "scores": {
         "0.0": 0.9991869330406189
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_09.png",
+      "image": "data/subjects/subj_09.png",
       "baseline": 0.999980092048645,
       "scores": {
         "0.0": 0.9330446720123291
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_10.png",
+      "image": "data/subjects/subj_10.png",
       "baseline": 0.00036025448935106397,
       "scores": {
         "0.0": 0.35383811593055725
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_11.png",
+      "image": "data/subjects/subj_11.png",
       "baseline": 0.9992706179618835,
       "scores": {
         "0.0": 0.9946231842041016
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_12.png",
+      "image": "data/subjects/subj_12.png",
       "baseline": 0.12029387801885605,
       "scores": {
         "0.0": 0.1394403725862503
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_13.png",
+      "image": "data/subjects/subj_13.png",
       "baseline": 0.44041281938552856,
       "scores": {
         "0.0": 0.9988501071929932
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_14.png",
+      "image": "data/subjects/subj_14.png",
       "baseline": 0.998507559299469,
       "scores": {
         "0.0": 0.9885474443435669
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_15.png",
+      "image": "data/subjects/subj_15.png",
       "baseline": 0.999167799949646,
       "scores": {
         "0.0": 0.8953320980072021
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_16.png",
+      "image": "data/subjects/subj_16.png",
       "baseline": 0.003351879073306918,
       "scores": {
         "0.0": 0.9816754460334778
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_17.png",
+      "image": "data/subjects/subj_17.png",
       "baseline": 0.8838418126106262,
       "scores": {
         "0.0": 0.8458870649337769
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_18.png",
+      "image": "data/subjects/subj_18.png",
       "baseline": 0.9857149720191956,
       "scores": {
         "0.0": 0.46429243683815
       }
     },
     {
-      "image": "/Users/eraybaba/Developer/se-eval/data/subjects/subj_19.png",
+      "image": "data/subjects/subj_19.png",
       "baseline": 5.84702574997209e-05,
       "scores": {
         "0.0": 0.9909815192222595

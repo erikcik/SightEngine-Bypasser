@@ -20,23 +20,26 @@ strengths". Their defining values:
 | camera.jpeg_qmin/max | 88/96   | 70/88    | 43/75      |
 | camera.chroma        | 0.5     | 1.0      | 1.2        |
 
-On the SDXL detector it is `noise_sigma`, not the camera/FFT/JPEG preset level,
-that sets the result: `light` (σ=0.008) flips 0/11 baseline-flagged subjects,
-`standard` (σ=0.02) 7/11 (3/11 with noise off), `aggressive` (σ=0.05) 8/11 (0/11
-with noise off) (2026-12-22, post the FFT brightness fix; see the README Results
-section). The same presets move the CLIP-semantic UniversalFakeDetect 2-4/9 through
-a different cue (camera/JPEG), so these levels are not transferable across
-detectors.
+On the SDXL detector `noise_sigma` is the strongest single lever: `light`
+(σ=0.008) flips 0/11 baseline-flagged subjects, `standard` (σ=0.02) 7/11 (3/11 with
+noise off), `aggressive` (σ=0.05) 8/11 (0/11 with noise off) (2026-12-22, post the
+FFT brightness fix; see the README Results section). The preset level is not a
+monotone dial on top of it: at equal σ `aggressive`'s heavier camera/JPEG (with stronger FFT and spatial settings)
+*cuts* SDXL flips relative to `standard` (7 -> 4 at σ=0.02, 11 -> 8 at σ=0.05), and
+the `standard` sweep reaches 11/11 only at σ=0.05 (SSIM 0.536). The same presets
+move the CLIP-based UniversalFakeDetect 2-4/9, where camera/JPEG is the strongest
+single cue and the noise switch changes the count by ±1, so these levels are not
+transferable across detectors.
 
 ## Swept variable
 
 - **`noise_sigma`** - standard deviation of additive Gaussian noise as a
   fraction of 255 (so 0.02 ~= 5 gray levels). This is the axis `bench/` sweeps.
   Override it directly with `--noise-sigma` on either CLI. For the SDXL detector it
-  is the variable that carries the effect: in the post-fix 2026-12-22 sweep, switching the
-  noise stage off (`bench.run_bench --no-noise`) dropped the `standard` flip count
-  from 7/11 to 3/11 and `aggressive` from 8/11 to 0/11 (UFD, carried by camera/JPEG,
-  barely changed).
+  is the strongest single cue: in the post-fix sweep on 22 December 2026, switching
+  the noise stage off (`bench.run_bench --no-noise`) dropped the `standard` flip
+  count from 7/11 to 3/11 and `aggressive` from 8/11 to 0/11. On UFD the switch
+  changed the count by ±1 only.
 
 ## Group A - spectral / statistical disruption
 
@@ -51,9 +54,10 @@ Off in all shipped presets.
 - `alpha` - slope of the analytic spectrum in `model` mode.
 - `cutoff` - frequency cutoff (0..1); lower keeps only low frequencies.
 - `strength` - blend ratio for the spectral reshaping (0 = off, 1 = full). After
-  the brightness fix, FFT reshaping alone is near-inert on the SDXL detector in the
-  post-fix 2026-12-22 ablation (1/11 flipped, mean p(AI) 0.98 -> 0.94) and does nothing alone
-  on UniversalFakeDetect (0/9); the pre-fix 5/11 was an over-exposure artifact.
+  the brightness fix, FFT reshaping alone is the weakest stage on the SDXL detector
+  in the post-fix ablation on 22 December 2026 (1/11 flipped, mean p(AI) 0.98 ->
+  0.94) and does nothing alone on UniversalFakeDetect (0/9); the pre-fix 5/11 was an
+  over-exposure artifact.
 - `randomness` - stochastic variation injected into the spectrum.
 - `phase_perturb` - random phase perturbation in radians.
 - `radial_smooth` - bins for radial spectrum smoothing.
@@ -84,8 +88,9 @@ Off by default (slow, and optional dependency).
 ### Noise (`stages.noise`)
 - `enabled` - toggles the Gaussian noise stage, which uses `noise_sigma`. Alone,
   this stage flipped 5/11 on the SDXL detector (mean p(AI) 0.98 -> 0.55) and 3/9
-  on UniversalFakeDetect: for the SDXL detector it is the **driver** of the effect
-  (FFT alone flips only 1/11, and with noise off the full preset flips just 3/11).
+  on UniversalFakeDetect: for the SDXL detector it is the **strongest single cue**
+  (FFT alone flips 1/11, camera/JPEG alone 2/11, and with noise off the full preset
+  still flips 3/11).
 
 ### Spatial perturbation (`stages.perturb`)
 - `magnitude` - per-pixel jitter as a fraction of range.
@@ -94,10 +99,12 @@ Off by default (slow, and optional dependency).
 
 - `bayer` - apply a Bayer mosaic + demosaic round-trip.
 - `jpeg_cycles` - number of JPEG recompression passes. Not a laundering step on
-  its own: camera simulation with its JPEG cycles, alone, was the weakest single
-  cue on the SDXL detector (2/11 flipped, mean p(AI) 0.98 -> 0.80). On
-  UniversalFakeDetect it flipped 5/9 alone, but adding FFT reshaping returned it
-  to 0/9 - the cues are non-additive.
+  its own: camera simulation with its JPEG cycles, alone, flipped 2/11 on the SDXL
+  detector (mean p(AI) 0.98 -> 0.80), more than FFT alone (1/11) and fewer than
+  noise alone (5/11). On UniversalFakeDetect it is the strongest single cue (5/9
+  alone); with the spectral and uniform-perturbation stages added, 4/9. At equal noise σ,
+  `aggressive` (4 cycles at q43-75, plus stronger FFT and spatial settings) flips
+  fewer SDXL subjects than `standard` (4 vs 7 at σ=0.02, 8 vs 11 at σ=0.05).
 - `jpeg_qmin` / `jpeg_qmax` - quality range sampled per cycle.
 - `vignette_strength` - lens vignette (0..1).
 - `chroma_strength` - chromatic aberration shift in pixels.

@@ -4,7 +4,8 @@
 **already public** (https://github.com/erikcik/SightEngine-Bypasser); this is not a
 pre-publication hold. It reports a dated black-box snapshot taken through the
 public, keyless web demo; it contains no credentialed API measurement (no key was
-used) and nothing is hand-entered or fabricated. The open-detector runs under
+used). The vendor values were transcribed by hand from the demo's panel, and one
+reading (subj_02 after) is archived as a screenshot. The open-detector runs under
 `results/open-*` carry the main robustness characterisation on models we are
 authorised to test; the SightEngine snapshot (Appendix A) extends it to a third
 data point so the effect is not read off two chosen checkpoints alone.
@@ -33,11 +34,13 @@ an endorsement**, and we will update or retract to match any correction you send
 Pixel-based AI-image detectors key on cues (frequency fingerprints, texture
 statistics, learned CNN features) that camera-like post-processing can degrade.
 This benchmark measures *where* a detector is brittle so it can be hardened; the
-constructive half is in `DEFENSE.md` (frequency-domain augmentation, a **per-cue
-combination curriculum** — each cue singly and in combination, weighted to the cue
-that actually moves your detector — cue ensembling, and training against the
-perturbation's own signature). We are sharing a snapshot of `genai` so you can
-decide whether it needs that work.
+constructive half is in `DEFENSE.md`, ordered by what the open-detector data
+supports: Gaussian-noise augmentation first for the SDXL classifier (its strongest
+single cue), an independent camera/JPEG validation case for UniversalFakeDetect
+(its strongest), then a **per-cue combination curriculum** and ensembles checked
+for joint failures. Whether noise augmentation alone recovers recall is untested.
+We are sharing a snapshot of `genai` so you can decide whether it needs that
+work.
 
 ## Read the open-detector shape first (so our vendor numbers mean something)
 
@@ -52,16 +55,19 @@ is the shape to compare against:
 | UniversalFakeDetect (CLIP:ViT-L/14) | 9/20 (45%) | 0.917 | 0.614 | **4/9 (44%)** |
 
 The SDXL classifier is **dented, not collapsed**, and the CLIP-semantic detector
-now **moves moderately** — through *different* cues. Mechanism (open runs): for
-SDXL the effect is driven by **Gaussian noise** (noise-only 5/11) while FFT
-reshaping alone is **near-inert** (1/11) and camera/JPEG alone is the weakest
-(2/11); for UFD the strongest single cue is **camera/JPEG** (5/9) and FFT does
-nothing (0/9). (The pre-fix reading, which had FFT "carrying the collapse" at
-11/11, was an artifact of the brightness bug.) Full per-cue data:
-`results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`. A linear head
-retrained on the laundering (frozen backbone) recovers SDXL recall on laundered
-fakes **0.60 → 0.35 → 0.95** (at the cost of a laundered-real false-positive rate
-of 0.15) — i.e. this is cheap to augment against.
+now **moves moderately**, with *different* strongest cues. Mechanism (open runs):
+for SDXL the strongest single cue is **Gaussian noise** (noise-only 5/11), while
+camera/JPEG alone flips 2/11 and FFT reshaping alone is the weakest (1/11); for
+UFD the strongest single cue is **camera/JPEG** (5/9; 4/9 with the spectral and
+uniform-perturbation stages added) and FFT does nothing (0/9). (The pre-fix reading, which had
+FFT "carrying the collapse" at 11/11, was an artifact of the brightness bug.) Full
+per-cue data:
+`results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`. A new
+linear head on the frozen Swin backbone, trained with the laundering as
+augmentation, recovers SDXL recall on laundered fakes **0.60 → 0.35 → 0.95** (at
+the cost of a laundered-real false-positive rate of 0.15); it also reads a
+different feature from the released head, so the gain is not attributable to
+augmentation alone.
 
 ## Summary of the `genai` snapshot (detail in Appendix A)
 
@@ -105,8 +111,9 @@ This is a dated snapshot of one model and is expected to drift.
 | **mean (3 pairs)** | **0.943** | **0.930** | **−0.013** | - | **0/3** |
 
 A per-σ fragility curve (0.008 / 0.02 / 0.035 / 0.05) was **not measured**: the
-anonymous demo caps at 8 checks, which went on 4 subjects × before/after, and the
-8th was refused. Attachments: `results/vendor-sightengine-20261222-postfix/results.json`,
+anonymous cap refused the 8th of the 8 planned checks (4 subjects × before/after),
+so 7 completed; the pre-fix run earlier that day had completed all 8.
+Attachments: `results/vendor-sightengine-20261222-postfix/results.json`,
 `results.csv`, and two demo screenshots under `shots/` (the subj_02 after verdict
 panel and the cap screen on the subj_03 after check).
 

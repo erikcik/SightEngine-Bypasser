@@ -16,8 +16,8 @@ All 200 images have a clear (if research-use) licence, so none were withheld.
 ## Split (per class)
 
 - **80 train + 20 test** for each of `real` and `fake` (160 train, 40 test overall).
-- Selection: first `N` images per source with min side ≥ 224 px; index 0000–0019 → `test/`, 0020–0099 → `train/` (see `bench/retrain.py` and the historical `build_corpus.py`).
-- `real` images are re-encoded to JPEG q95 on save; the sha256 below is of the file in this directory.
+- Selection: first `N` images per source with min side ≥ 224 px; index 0000–0019 → `test/`, 0020–0099 → `train/`. `bench/build_corpus.py` is the script that built this directory; rebuilt on 2026-12-22, its 100 fake files match the hashes below byte for byte (the real half streams from the Hub and was not re-checked).
+- Both classes are re-encoded to JPEG q95 on save; the sha256 below is of the file in this directory.
 
 ## Reproduce the retrain
 

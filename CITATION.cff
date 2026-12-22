@@ -37,7 +37,7 @@ keywords:
   - image-forensics
   - benchmark
 references:
-  - type: article
+  - type: conference-paper
     title: "UnMarker: A Universal Attack on Defensive Image Watermarking"
     authors:
       - family-names: Kassis

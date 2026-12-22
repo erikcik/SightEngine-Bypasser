@@ -25,9 +25,13 @@ number: **(1)** it hardens against the training preset only (`standard`); **(2)*
 it raises the photo false-positive rate - laundered-real FPR goes 0.00→0.15 (the
 original head's clean-real FPR is already 0.10); **(3)** the real class is
 `cats_vs_dogs` only, not a broad natural-photo distribution. "Hardened" freezes the
-ViT backbone and retrains a linear head on CLS features over **80 train + 20 test
-per class**, real (`cats_vs_dogs`) / fake (`diffusiondb`), with the standard-preset
-laundering as augmentation; a full fine-tune should do at least as well. Data:
+Swin backbone and fits a new linear head over **80 train + 20 test per class**,
+real (`cats_vs_dogs`) / fake (`diffusiondb`), with the standard-preset laundering
+as augmentation. The new head reads token 0 of the last hidden state (Swin has no
+CLS token, despite the "CLS features" note in the committed result file); the released head
+reads the pooled output. Corpus, feature and head all changed, so the gain cannot
+be credited to augmentation alone. Whether a full fine-tune does as well is
+untested. Data:
 `results/open-organika-sdxl-detector-20261222-postfix/harden_results.json`.
 
 ## 1. Which cue moves which detector
@@ -35,42 +39,44 @@ laundering as augmentation; a full fine-tune should do at least as well. Data:
 Run `python -m bench.run_bench --detector <yours> --sigmas 0,0.004,0.008,0.012,0.02,0.035,0.05`
 and read the curve. Typical structure to look for:
 
-- **Frequency-fingerprint / CNN classifiers** (keyed on periodic spectral peaks or
-  learned pixel statistics) are exposed, but *which* cue moves them is detector-
-  specific and must be measured, not assumed. On the primary SDXL classifier the
-  cue that does the work is **additive Gaussian noise** (noise-only 5/11), while
-  FFT magnitude matching alone is near-inert (1/11) and camera/JPEG alone moves the
-  score least (2/11). If your detector's AI-probability drops most with the
-  noise-only cue and barely changes with the noise stage off (`run_bench
-  --no-noise`), it is relying on noise robustness; run
+- **Swin and CLIP-ViT classifiers** (the two measured: the Swin-based
+  `Organika/sdxl-detector` and the CLIP-ViT-L/14 UniversalFakeDetect probe) are
+  exposed, but *which* cue moves them is detector-specific and must be measured,
+  not assumed. On the primary SDXL classifier the strongest single cue is
+  **additive Gaussian noise** (noise-only 5/11), while FFT magnitude matching alone
+  moves it least (1/11) and camera/JPEG alone flips 2/11. If your detector's
+  AI-probability drops most with the noise-only cue and changes less with the
+  noise stage off (`run_bench --no-noise`), noise is its weak point; run
   `python -m bench.ablate --detector <yours>` to find your own ranking.
   Measured (2026-12-22, after the FFT brightness fix `0a9f83f`;
   `Organika/sdxl-detector`, 20 diffusiondb subjects, 11 flagged at baseline, mean
-  p(AI) 0.98): the Gaussian-noise stage is now the **main driver**. Per-cue mean
-  p(AI) over the flagged subset: noise-only 0.55 (5/11 flip), fft-only **0.94
-  (1/11, near-inert)**, camera/JPEG-only 0.80 (2/11, the weakest), full-minus-noise
-  **0.81 (2/11)**, full standard 0.53 (5/11, PNG). With the noise stage **off** the
-  full `standard` preset flips only 3/11 (mean 0.980 -> 0.710, JPEG) - the opposite
-  of the pre-fix reading, where the over-exposed FFT output flipped 10/11 with
-  noise off. So the SDXL result is driven by Gaussian noise, with FFT-only and the
-  whole non-noise pipeline near-inert - which corrects *both* the original "noise +
-  JPEG laundering" hypothesis and the pre-fix "spectral reshaping dominates"
-  reading (that was a brightness-bug artifact). The second-arm detector
-  (`UniversalFakeDetect`, CLIP:ViT-L/14) now moves 4/9 under the full pipeline and
-  is carried by a *different* cue - camera/JPEG-only 5/9 (its strongest), FFT-only
-  0/9 - so **fragility is detector-specific: measure per detector, never pool.**
-  Raw per-cue data: `results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`.
+  p(AI) 0.98): the Gaussian-noise stage is now the **strongest single cue**.
+  Per-cue mean p(AI) over the flagged subset: noise-only 0.55 (5/11 flip),
+  fft-only **0.94 (1/11, the weakest)**, camera/JPEG-only 0.80 (2/11),
+  full-minus-noise **0.81 (2/11)**, full standard 0.53 (5/11, PNG). With the noise
+  stage **off** the full `standard` preset still flips 3/11 (mean 0.980 -> 0.710,
+  JPEG) - fewer than with noise on (7/11), and the opposite of the pre-fix reading,
+  where the over-exposed FFT output flipped 10/11 with noise off. So noise is the
+  strongest SDXL cue and the non-noise stages contribute less (3/11 JPEG, 2/11
+  PNG) - which corrects *both* the original "noise + JPEG laundering" hypothesis and
+  the pre-fix "spectral reshaping dominates" reading (that was a brightness-bug
+  artifact). The second-arm detector (`UniversalFakeDetect`, CLIP:ViT-L/14) now
+  moves 4/9 under the full pipeline, and its strongest single cue is a *different*
+  one - camera/JPEG-only 5/9; with the spectral and uniform-perturbation stages added, 4/9;
+  FFT-only 0/9 - so **fragility is detector-specific: measure per detector, never
+  pool.** Raw per-cue data:
+  `results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`.
 - **Vendor snapshot (SightEngine `genai`, dated, keyless).** Measured 2026-12-22,
   after the FFT fix, through SightEngine's public web demo (unauthenticated,
-  non-affiliated, model version whatever was live that day; GenAI panel score,
-  API field mapping unverified). The anonymous cap (8 checks) left **3 complete
-  before/after pairs** and a gated 4th: the `standard` preset flipped **0/3**,
-  GenAI 94/94/95% → 93/91/95% (mean 94.3% → 93.0%), and one subject did not move.
-  What it means for a defender: a semantic or provenance-like detector (this
-  panel also names the generator family) was not reached on this snapshot by the
-  pixel cues this pipeline adds - noise, spectral reshaping, camera/JPEG - so
-  a pixel classifier's result neither predicts nor stands in for it; **test it
-  separately**. That is a direction from N=3, not a robustness measurement: one date,
+  non-affiliated, model version whatever was live that day; GenAI panel score
+  transcribed by hand, API field mapping unverified). The anonymous cap refused the
+  8th check, so 7 completed (the pre-fix run that day had completed 8), leaving
+  **3 complete before/after pairs** and a gated 4th: the `standard` preset flipped
+  **0/3**, GenAI 94/94/95% → 93/91/95% (mean 94.3% → 93.0%), and one subject did
+  not move. What it means for a defender: an open detector's result neither
+  predicts nor stands in for a vendor model's; **test each separately**. No
+  inference about the vendor model's architecture follows from these three pairs.
+  That is a direction from N=3, not a robustness measurement: one date,
   no controls, no σ curve. Two confounds apply. (1) The "after" files are JPEGs
   with fabricated camera EXIF while the "before" files are pristine PNGs, so the
   delta mixes the pixel changes with a container and metadata change; a
@@ -85,9 +91,9 @@ and read the curve. Typical structure to look for:
   pipeline includes GLCM/LBP normalization and camera simulation stages, but **no
   GLCM/LBP detector was in the measured set, so their effect on such a detector is
   untested** here.
-- **Learned CNN detectors** trained only on clean generator output: **untested
-  beyond the two measured detectors** (the SDXL classifier and the CLIP-semantic
-  UFD). Ablate with the single-stage configs to attribute the drop for your own:
+- **CNN detectors** trained only on clean generator output: **untested** (neither
+  measured detector is a CNN; one is Swin, one a probe on CLIP-ViT). Ablate with
+  the single-stage configs to attribute the drop for your own:
   `python -m bench.ablate --detector <yours>`.
 
 ## 2. Which perturbations are cheap to augment against
@@ -99,44 +105,58 @@ and in combination, and rank the cues per detector, because the ranking differs
 between detectors.
 
 - **Gaussian noise** at a *range* of sigmas, not a single one. On the primary SDXL
-  detector this is the cue that carries the result: noise alone flips 5/11 (mean
-  p(AI) 0.55), and with the noise stage off the full `standard` preset flips only
-  3/11. For a frequency-fingerprint head it is the most important augmentation.
-- **Spectral reshaping** (FFT magnitude matching, phase jitter). After the
-  brightness fix, FFT alone is **near-inert** on the SDXL detector (1/11, mean 0.94)
-  and does nothing on UFD (0/9) - the pre-fix "FFT carries the collapse" number was
-  an exposure artifact. Keep it in the augmentation set (a different detector may
-  key on it), but do not weight it as the primary cue for these two.
+  detector this is the strongest single cue: noise alone flips 5/11 (mean p(AI)
+  0.55), and with the noise stage off the full `standard` preset flips 3/11 instead
+  of 7/11. For the SDXL head it is the first augmentation to test.
 - **JPEG recompression and camera-pipeline effects** at a range of qualities
   (the example aggressive preset uses q43-75 over 4 cycles), with demosaic
   round-trips, chromatic aberration, vignette, read/shot noise and mild motion
-  blur. On the SDXL detector camera/JPEG alone is the weakest single cue (2/11,
-  mean 0.80); on the CLIP-semantic UniversalFakeDetect it is the **strongest**
-  (5/9). Include it, and measure where it ranks for your detector before weighting
-  it.
+  blur. On the CLIP-based UniversalFakeDetect this is the **strongest** single cue
+  (5/9); on the SDXL detector camera/JPEG alone flips 2/11 (mean 0.80). Include it,
+  and measure where it ranks for your detector before weighting it.
+- **Spectral reshaping** (FFT magnitude matching, phase jitter). After the
+  brightness fix, FFT alone is the **weakest** measured cue on both detectors
+  (SDXL 1/11, mean 0.94; UFD 0/9) - the pre-fix "FFT carries the collapse" number
+  was an exposure artifact. Keep it in the augmentation set (a different detector
+  may key on it), but do not weight it as the primary cue for these two.
 
 ## 3. What a hardened detector retrains with
 
-Concretely, for the next training run:
+Concretely, for the next training run, in the order the measurements support:
 
-1. **Frequency-domain augmentation.** Train on spectra after random high-pass
-   perturbation and phase jitter so the classifier cannot depend on a brittle
-   periodic peak surviving intact.
-2. **Per-cue combination curriculum.** Add the spectral, camera/JPEG and noise
+1. **Noise augmentation first, for the SDXL head.** Gaussian noise is its strongest
+   single cue (noise-only 5/11; FFT-only 1/11; the non-noise pipeline 2/11 PNG,
+   3/11 JPEG). Start with a controlled comparison: clean training against training
+   with Gaussian noise applied to both classes, holding split, features, head and
+   optimisation fixed, then compare noise alone with the full augmentation.
+   **Whether noise augmentation alone recovers recall is untested** - the recovery
+   above trained on the full `standard` preset.
+2. **An independent camera/JPEG validation case, for UFD.** Camera simulation with
+   JPEG is UFD's strongest single cue (5/9), and the full pipeline without Gaussian
+   noise still flips 4/9. Keep it as a separate validation case, and vary JPEG
+   quality and cycle count independently of the camera effects to separate their
+   contributions.
+3. **Per-cue combination curriculum.** Add the spectral, camera/JPEG and noise
    stages as augmentations at the settings this tool uses, singly and in
-   combination. Weight toward the cue the ablation shows carrying *your* detector:
-   for the SDXL head that is Gaussian noise (noise-only 5/11; non-noise pipeline
-   only 2/11), for the CLIP-semantic head it is camera/JPEG (5/9). Reserve a
-   held-out "post-laundering" validation split so you can see the robustness gap
-   close.
-3. **Ensembling across cues.** A detector that fuses a frequency head, a
-   learned-texture head, and a spatial-artifact head is harder to collapse with a
-   single perturbation axis than any one head alone. Measure each head
-   separately against the sweep to find the weakest.
-4. **Train against the perturbation's own signature.** These outputs carry a
-   detectable fingerprint of their own (flattened/elevated HF noise floor,
-   JPEG-cycle artifacts). Include processed images as a labelled class so the
-   detector can learn "this has been laundered".
+   combination, weighted toward the cue that moves *your* detector. Reserve a
+   held-out "post-laundering" validation split, with whole processing chains and
+   noise levels held out, so you can see the robustness gap close. The SDXL gap
+   between `standard` and `aggressive` at equal σ (11/11 vs 8/11 at σ=0.05) is why a
+   noise sweep alone is not enough.
+4. **Ensembling across cues, checked for joint failures.** Before combining
+   detectors, check how often the same operation makes them miss the same images;
+   a vote cannot recover a flag every member lost. Measure each head separately
+   against the sweep to find the weakest.
+5. **Frequency-domain augmentation.** Spectra after random high-pass perturbation
+   and phase jitter, so a classifier cannot depend on a brittle periodic peak. FFT
+   reshaping is the weakest measured cue on both detectors here, so this ranks
+   below the two above for them.
+6. **Possible traces of the perturbation itself.** Processed outputs may carry
+   traces of their own (JPEG-cycle rounding structure, demosaic interpolation
+   correlations, changed relations between frequency bands). Whether these form a
+   signature a classifier can reliably learn to flag is **untested** here; adding
+   processed images as a labelled class is a hypothesis to measure, not a
+   measured defence.
 
 ## 4. The structural point: provenance is a different question
 
@@ -171,24 +191,27 @@ this tool sweeps.
 The ablation in `results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`
 sharpens the augmentation advice above from "add these perturbations" to:
 
-- **Augment per cue, and know which cue carries your detector.** For the SDXL
-  head, Gaussian noise is the cue that does the work (noise-only 5/11) while
-  FFT-only is near-inert (1/11) and the non-noise pipeline barely moves it (2/11);
-  a detector hardened only against FFT/JPEG would keep its exposure to noise. The
-  noise-on/off ladder confirms it directly: with the Gaussian stage **disabled**
-  the `standard` preset flips only 3/11 (vs 7/11 with noise on) and `aggressive`
-  0/11 (vs 8/11) - the **noise term, not the preset's camera/FFT/JPEG strength,
-  sets the SDXL result** (the inverse of the pre-fix reading, which was driven by a
-  brightness artifact). Still put every cue and its combinations in the set, but
-  weight toward the one that moves your detector. Noise-off runs:
+- **Augment per cue, and know which cue moves your detector.** For the SDXL head,
+  Gaussian noise is the strongest single cue (noise-only 5/11), FFT-only the
+  weakest (1/11), and the non-noise pipeline flips 2/11 (PNG) to 3/11 (JPEG); a
+  detector hardened only against FFT/JPEG would keep its exposure to noise. The
+  noise-on/off ladder agrees: with the Gaussian stage **disabled** the `standard`
+  preset flips 3/11 (vs 7/11 with noise on) and `aggressive` 0/11 (vs 8/11) - the
+  inverse of the pre-fix reading, which was driven by a brightness artifact. But
+  the preset level is not a monotone dial on top of that: at equal σ `aggressive`'s heavier
+  camera/JPEG (with stronger FFT and spatial settings) *cuts* SDXL flips (7 -> 4 at σ=0.02, 11 -> 8 at
+  σ=0.05). Put every cue and its combinations in the set, weighted toward the one
+  that moves your detector. Noise-off runs:
   `results/open-organika-sdxl-detector-{light,standard,aggressive}-nonoise-20261222-postfix/`.
-- **Augment per detector.** The same pipeline dents the SDXL classifier (7/11,
-  via noise) and moves the CLIP-semantic probe (4/9, via camera/JPEG) through
-  *different* cues. A curriculum tuned to one detector's weak cue does nothing for
-  another's; measure and augment each to its own weak cue.
-- **Non-additivity breaks single-cue ensembles.** Cues interact and can cancel:
-  on the CLIP probe, camera-only flips 5/9 but adding FFT restores it to 0/9. An
-  ensemble of heads that all read the *same* cue type is therefore not a defence -
-  the attacker picks the cue, or cue combination, the whole ensemble shares.
-  Ensemble across *independent* cue types and validate against cue combinations,
-  not single axes.
+- **Augment per detector.** The same pipeline dents the SDXL classifier (7/11;
+  strongest single cue noise) and moves the CLIP-ViT probe (4/9; strongest single
+  cue camera/JPEG), and the noise switch moves UFD by ±1 flip only. A curriculum
+  tuned to one detector's weak cue does little for another's; measure and augment
+  each to its own weak cue.
+- **Validate against combinations, not single axes.** Single-cue counts do not
+  add: on the CLIP probe camera-only flips 5/9, and with the spectral and uniform-perturbation
+  stages added the count is 4/9; on SDXL, `aggressive`'s heavier camera/JPEG, FFT and spatial
+  settings lower the count at equal noise. An ensemble of heads that all read the *same* cue type is not a
+  defence - the attacker picks the cue, or cue combination, the whole ensemble
+  shares. Ensemble across *independent* cue types and validate against cue
+  combinations.

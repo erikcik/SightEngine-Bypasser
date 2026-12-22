@@ -4,10 +4,11 @@ namespace consumed by ``image_postprocess.process_image``.
 
 A preset is a readable YAML description of one pipeline configuration. Each
 preset makes the Gaussian-noise standard deviation explicit via ``noise_sigma``
-(a fraction of 255), because the fragility sweep in bench/ steps over it. It is
-swept, not dominant: the per-cue ablation (bench/ablate.py) shows the spectral
-stage carries the collapse and noise is a partial cue. The remaining stages
-mirror the flags exposed by ``image_postprocess.processor.build_argparser``.
+(a fraction of 255), because the fragility sweep in bench/ steps over it. The
+per-cue ablation (bench/ablate.py) shows noise is also the strongest single cue
+on the SDXL detector, while camera/JPEG is the strongest on UniversalFakeDetect.
+The remaining stages mirror the flags exposed by
+``image_postprocess.processor.build_argparser``.
 
 Presets are *measurement points*, not "recommended attack strengths": each names
 the exact configuration at which a number in results/ was recorded.
@@ -73,7 +74,7 @@ def apply_preset_to_args(args: SimpleNamespace, preset: Dict[str, Any]) -> Simpl
     holds the defaults from ``build_argparser``. Only keys present in the preset
     are written; anything omitted keeps its default. Returns ``args`` for chaining.
     """
-    # Swept, not dominant: Gaussian sensor noise sigma (fraction of 255).
+    # The swept variable: Gaussian sensor noise sigma (fraction of 255).
     if "noise_sigma" in preset:
         args.noise_std = float(preset["noise_sigma"])
     if "seed" in preset:

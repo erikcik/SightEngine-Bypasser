@@ -1,4 +1,11 @@
-# Secondary set — double-laundering of the 8 provided images (2026-12-22, pre-fix)
+# Secondary set - double-laundering of the 8 provided images (2026-12-22, pre-fix), history, superseded
+
+> **Historical.** This run used the pipeline from before the FFT brightness fix
+> (`0a9f83f`). Its baseline scores are of the unprocessed inputs and are unchanged
+> by the fix, but its re-processed scores come from the over-exposed pipeline. The
+> current record is `results/secondary-double-laundering-20261222-postfix/`, which
+> also states the inputs' provenance (unknown source and licence, no consent
+> record); do not compare or pool the two.
 
 **Reported separately from the open study, and not as pristine subjects**, because
 these 8 `ComfyUI_0000X_.png` files are **already outputs of this bypass pipeline**,

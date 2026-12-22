@@ -1,4 +1,13 @@
-# universalfakedetect-clip-vitl14 - preset 'aggressive', Gaussian-noise stage DISABLED (20261222-prefix)
+# universalfakedetect-clip-vitl14 - preset 'aggressive', Gaussian-noise stage DISABLED (20261222-prefix), pre-fix history, not comparable
+
+> **Historical.** This run was produced before the FFT brightness fix
+> (`0a9f83f`), so its processed outputs are over-exposed (mean luminance roughly
+> doubled, SSIM ~0.34) and its numbers are not comparable to the post-fix set.
+> The current run is `results/open-universalfakedetect-aggressive-nonoise-20261222-postfix/`, measured later
+> the same day after the fix; do not compare or pool the two. These numbers come
+> from the pipeline before `0a9f83f`, run from a scratch checkout whose
+> detector adapter (`hf_detectors`) is now vendored as
+> `eval/detectors/hf_detectors.py`.
 
 Crux measurement. The full 'aggressive' pipeline (FFT/spectral reshaping, CLAHE,
 small spatial perturbation, camera simulation, JPEG recompression) is applied
@@ -18,8 +27,8 @@ Files: `results.json` (per-sample, resolved config, `meta.noise_stage=disabled`)
 preset-independent). Reproduce:
 
 ```bash
-PYTHONPATH=/Users/eraybaba/Developer/SightEngine-Bypasser:/Users/eraybaba/Developer/se-eval/scripts \
-  python -m bench.run_bench --images /Users/eraybaba/Developer/se-eval/data/subjects/subj_*.png \
-  --detector hf_detectors:UFDDetector \
+PYTHONPATH=. \
+  python -m bench.run_bench --images data/subjects/subj_*.png \
+  --detector eval.detectors.hf_detectors:UFDDetector \
   --preset aggressive --no-noise --sigmas 0.0 --out results/open-universalfakedetect-aggressive-nonoise-20261222-prefix --plot --seed 1
 ```

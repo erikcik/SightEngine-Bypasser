@@ -85,21 +85,23 @@ def main(argv=None) -> int:
     L.append("## Baseline and headline\n")
     bl = fc["baseline"]
     L.append(f"Baseline: n={bl['n']}, mean p(AI)={bl['mean_ai_probability']:.4f}, "
-             f"flagged AI at threshold = {bl['frac_flagged_ai']:.2f} "
+             f"flag rate {bl['frac_flagged_ai']:.2f} at threshold {thr} "
              f"({round(bl['frac_flagged_ai']*bl['n'])}/{bl['n']}).\n")
     if base_elig is not None:
         L.append(f"Over the baseline-flagged (eligible) subset (n={len(elig)}), at the headline "
                  f"sigma **{head_sigma}**: mean p(AI) **{base_elig:.4f} -> {aft_mean:.4f}**, "
                  f"**{flips}/{len(elig)}** flipped to 'real'.\n")
     L.append("## Fragility curve\n")
-    L.append("| sigma (frac 255) | n eligible | mean p(AI) | median p(AI) | flip rate |")
+    L.append(f"| sigma (frac 255) | n eligible | mean p(AI), all {bl['n']} | median p(AI), all {bl['n']} "
+             "| flip rate (of n eligible) |")
     L.append("|---|---|---|---|---|")
     for r in fc["by_sigma"]:
         L.append(f"| {r['sigma']} | {r['n_flip_eligible']} | "
                  f"{(r['mean_ai_probability'] or 0):.4f} | {(r['median_ai_probability'] or 0):.4f} | "
                  f"{(r['frac_flipped_from_ai'] if r['frac_flipped_from_ai'] is not None else 0):.3f} |")
-    L.append("\n*Flip rate is over samples flagged AI at baseline (`n eligible`); the baseline "
-             "flagged fraction is itself reported and never pooled across detectors.*\n")
+    L.append("\n*Flip rate is over samples flagged AI at baseline (`n eligible`); the mean and "
+             f"median columns are over all {bl['n']} subjects. The baseline flag rate is itself "
+             "reported and never pooled across detectors.*\n")
     L.append("## Reproduce\n```bash")
     if noise_off:
         L.append(f"PYTHONPATH=. <venv>/bin/python -m bench.run_bench \\")

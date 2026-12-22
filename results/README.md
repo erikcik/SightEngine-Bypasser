@@ -41,8 +41,9 @@ the date, tells the two sets apart.
 - `vendor-sightengine-20261222-postfix/` - **SightEngine `genai` vendor case note,
   2026-12-22, post-fix** (dated, unauthenticated, non-affiliated public-demo
   snapshot). This is the vendor data of record: 3 complete before/after pairs and
-  a 4th gated by the anonymous 8-check cap, 0/3 flipped, GenAI 94/94/95% →
-  93/91/95%. Holds `results.json`/`results.csv`, the post-fix `processed/` images,
+  a 4th gated by the anonymous cap (it refused the 8th check, so 7 completed;
+  the pre-fix run had completed 8), 0/3 flipped, GenAI 94/94/95% → 93/91/95%,
+  values transcribed by hand from the demo panel. Holds `results.json`/`results.csv`, the post-fix `processed/` images,
   the resolved config, and two screenshots (a verdict panel and the cap). A
   direction, not a robustness measurement: no controls, no σ curve, a JPEG+EXIF vs
   PNG confound, and a subset not row-aligned with the open detectors; see its
@@ -63,6 +64,9 @@ Do not hand-enter numbers into this directory or the README. Every value must
 come from a runner (`eval/run_eval.py`, `bench/run_bench.py`, or
 `bench/ablate.py` for `mechanism.json`) and must arrive with its result file so
 it can be reproduced and dated.
+The vendor case notes are the one exception: no runner can reach a keyless public
+demo, so their values were transcribed by hand from the demo panel, with one
+post-fix reading (subj_02 after) archived as a screenshot under `shots/`.
 
 Ablation and preset runs are not interchangeable. The per-cue `full_no_noise`
 row in `open-organika-sdxl-detector-20261222-postfix/mechanism.json` (SDXL 2/11) and the

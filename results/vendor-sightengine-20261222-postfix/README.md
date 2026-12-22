@@ -4,7 +4,8 @@ A dated, black-box snapshot of SightEngine's public `genai` demo, taken **after*
 
 - Access: the public web demo, unauthenticated, non-affiliated, no account or API key.
 - Preset `standard`, seed 1; inputs are the pristine `data/subjects/*.png`, after-images are `processed/*.jpg`.
-- **The demo caps anonymous use at 8 checks.** Those 8 went on four subjects before/after; the 8th check (subj_03 after) was refused mid-submission, so the panel is missing for that one row and the controls could not be measured at all. The cap screenshot is `shots/subj_03__after__capped.png`.
+- **The demo gates anonymous use behind signup.** This run planned 8 checks (four subjects before/after); 7 completed and the 8th (subj_03 after) was refused, so the panel is missing for that one row and the controls could not be measured at all. The pre-fix run earlier the same day had completed all 8 before the gate. The cap screenshot is `shots/subj_03__after__capped.png`.
+- **Values were transcribed by hand** from the demo's GenAI panel and headline verdict; one reading (subj_02 after) is archived as `shots/subj_02__after__verdict.png`. The after-images submitted are in `processed/`.
 
 | id | GenAI % before | GenAI % after | verdict before | verdict after | flipped |
 |---|---|---|---|---|---|
