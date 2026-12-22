@@ -8,7 +8,7 @@ open detectors. The point is that re-laundering an already-laundered image
 measures nothing: both detectors read them as 'real' at rest, so the flip metric
 has zero eligible samples. Reported separately, never as pristine subjects.
 
-    PYTHONPATH=. <venv>/bin/python -m bench.secondary --date 20261223
+    PYTHONPATH=. <venv>/bin/python -m bench.secondary --date 20261222-postfix
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ DETS = [("sdxl-detector", "organika-sdxl-detector"),
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="bench.secondary")
-    ap.add_argument("--date", default="20261223")
+    ap.add_argument("--date", default="20261222-postfix")
     ns = ap.parse_args(argv)
 
     imgs = sorted(str(p) for p in INPUTS.glob("ComfyUI_*.png"))

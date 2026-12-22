@@ -8,7 +8,7 @@ each to its pristine subject - no re-processing. Reports, per sigma, mean SSIM a
 LPIPS over all 20 subjects and over each detector's baseline-flagged subset (SDXL
 n=11, UFD n=9), matching the paper's two quality blocks.
 
-    PYTHONPATH=. <venv>/bin/python -m eval.quality_pass --date 20261223
+    PYTHONPATH=. <venv>/bin/python -m eval.quality_pass --date 20261222-postfix
 
 SSIM: skimage, RGB, data_range 255. LPIPS: AlexNet backbone, inputs in [-1, 1].
 """
@@ -36,7 +36,7 @@ def _subset(results_json: Path, thr: float = 0.5) -> set[str]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="eval.quality_pass")
-    ap.add_argument("--date", default="20261223")
+    ap.add_argument("--date", default="20261222-postfix")
     ap.add_argument("--run", default=None,
                     help="standard noise-on run dir (default: results/open-organika-sdxl-detector-<date>)")
     ap.add_argument("--out", default=None)

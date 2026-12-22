@@ -11,7 +11,7 @@ Stages (``--stage``, default ``all``):
              standard dir (matches the shipped layout).
 
 Run with the torch/transformers venv, from the repo root:
-  PYTHONPATH=. .../venv/bin/python -m bench.reproduce --date 20261223 --stage all
+  PYTHONPATH=. .../venv/bin/python -m bench.reproduce --date "$(date +%Y%m%d)" --stage all
 """
 
 from __future__ import annotations

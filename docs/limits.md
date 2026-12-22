@@ -19,10 +19,11 @@ It is a dated snapshot of one detector's pixel classifier. It is **not**:
 
 The published measurements carry further limits of their own:
 
-- **Two dates, one fix.** The open-detector numbers were re-measured 2026-12-23
-  after an FFT brightness fix (commit `0a9f83f`) that removed an over-exposure
-  artifact; the pre-fix 2026-12-22 set is kept for comparison. Both vendor
-  snapshots predate or straddle the fix and are reported separately. Nothing here
+- **One date, two sets, one fix.** The open-detector numbers were re-measured on
+  2026-12-22, about an hour after the first set, following an FFT brightness fix
+  (commit `0a9f83f`) that removed an over-exposure artifact; the pre-fix set is
+  kept for comparison. The two vendor snapshots fall one on each side of the fix
+  and are reported separately. Nothing here
   shows how the numbers move as models are retrained.
 - **Two open detectors.** The per-cue findings rest on `Organika/sdxl-detector`
   and UniversalFakeDetect (CLIP:ViT-L/14) only, on 20 subjects, with flips
@@ -37,10 +38,10 @@ The published measurements carry further limits of their own:
 - **Vendor snapshot, three pairs.** The SightEngine numbers come from the public web
   demo, keyless and unauthenticated, capped at 8 anonymous checks: N = 3 complete
   before/after pairs and a gated fourth, 0/3 flipped, and no real-photo or
-  re-encode controls. Taken 2026-12-23 on the post-fix pipeline, so the afters are
+  re-encode controls. Taken 2026-12-22 on the post-fix pipeline, so the afters are
   photographic; they are still JPEGs with fabricated EXIF against pristine-PNG
   befores, and the subset is not row-aligned with the open detectors. The
-  panel-to-API field mapping and the model version are unverified. A 2026-12-22
+  panel-to-API field mapping and the model version are unverified. An earlier 2026-12-22
   pre-fix snapshot (0/4) is kept as history and is not comparable. One dated data
   point, not a measurement of the vendor's model.
 
@@ -49,9 +50,9 @@ The published measurements carry further limits of their own:
 It operates on pixels, so it can affect detectors that read pixels: frequency
 fingerprints, texture statistics, learned CNN features, noise-floor cues. The
 project's original hypothesis - moderate Gaussian noise plus a JPEG round-trip
-degrades frequency-fingerprint detectors - is not what the 2026-12-23
+degrades frequency-fingerprint detectors - is not what the post-fix 2026-12-22
 measurements show (see [how-it-works.md](how-it-works.md)), and neither was the
-2026-12-22 "spectral reshaping dominates" reading (a brightness-bug artifact). For
+pre-fix "spectral reshaping dominates" reading (a brightness-bug artifact). For
 the SDXL detector **Gaussian noise is the driver** (noise-only 5/11; with noise off
 the full preset flips only 3/11), FFT reshaping alone is near-inert (1/11), and
 camera/JPEG alone is the weakest cue (2/11). For UniversalFakeDetect the strongest

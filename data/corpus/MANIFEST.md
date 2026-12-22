@@ -24,7 +24,7 @@ All 200 images have a clear (if research-use) licence, so none were withheld.
 ```bash
 PYTHONPATH=. <venv>/bin/python -m bench.retrain \
     --corpus data/corpus \
-    --out results/open-organika-sdxl-detector-20261223/harden_results.json
+    --out results/open-organika-sdxl-detector-20261222-postfix/harden_results.json
 ```
 
 ## Files (sha256)

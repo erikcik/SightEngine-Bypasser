@@ -4,7 +4,7 @@ run, from its results.json and the subjects' sha256 manifest. Keeps the dataset
 labels (name/revision/licence) and per-input sha256 with the numbers so the run
 is reconstructable from the repo alone.
 
-    PYTHONPATH=. python -m bench.run_readme results/open-organika-sdxl-detector-20261223 20261223
+    PYTHONPATH=. python -m bench.run_readme results/open-organika-sdxl-detector-20261222-postfix 20261222-postfix
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def _spec_for(det: str) -> str:
 def main(argv=None) -> int:
     rd = Path(argv[0]) if argv else Path(sys.argv[1])
     date = (argv[1] if argv and len(argv) > 1 else
-            (sys.argv[2] if len(sys.argv) > 2 else "20261223"))
+            (sys.argv[2] if len(sys.argv) > 2 else "20261222-postfix"))
     meta = json.loads((REPO / "data" / "subjects" / "subjects_meta.json").read_text())
     sha = {r["file"]: r["sha256"] for r in meta["subjects"]}
     d = json.loads((rd / "results.json").read_text())
@@ -112,8 +112,8 @@ def main(argv=None) -> int:
         L.append(f"  --preset {preset} --sigmas {','.join(str(s) for s in sigmas)} \\")
         L.append(f"  --out results/{rd.name} --plot --keep-outputs --seed {d['seed']}")
     L.append("```")
-    L.append("\n(The full 20261223 set is regenerated in one pass by "
-             "`python -m bench.reproduce --date 20261223`.)\n")
+    L.append("\n(The full 20261222-postfix set is regenerated in one pass by "
+             "`python -m bench.reproduce --date 20261222-postfix`.)\n")
     L.append("## Inputs (sha256)\n")
     L.append("| subject | sha256 |")
     L.append("|---|---|")

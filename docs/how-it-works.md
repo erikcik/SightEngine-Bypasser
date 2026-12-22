@@ -1,10 +1,10 @@
 # How it works
 
-This document describes the perturbation pipeline and what the 2026-12-22
+This document describes the perturbation pipeline and what the post-fix 2026-12-22
 measurements found about which of its stages carry a detector's verdict. It is
 written for people who build or study AI-image detectors.
 
-## What the 2026-12-22 measurements found
+## What the post-fix 2026-12-22 measurements found
 
 Many AI-image detectors lean on a *frequency fingerprint*: generative models
 (GANs, diffusion) leave characteristic, often periodic traces in an image's
@@ -20,8 +20,8 @@ residual high-frequency structure. The measurement supports neither clause. See
 
 What the per-cue ablation and the preset matrix show (20 diffusiondb subjects,
 flip counts over each detector's baseline-flagged subset, never pooled;
-**2026-12-23, after the FFT brightness fix `0a9f83f`**; data in
-`results/open-organika-sdxl-detector-20261223/mechanism.json` and the README
+**2026-12-22, after the FFT brightness fix `0a9f83f`**; data in
+`results/open-organika-sdxl-detector-20261222-postfix/mechanism.json` and the README
 Results section):
 
 - **Gaussian noise is the driver for the SDXL detector.** Against
@@ -110,7 +110,7 @@ the measurements above show it does not do that on its own.
   toward those of camera imagery. The non-semantic attack is the UnMarker-style
   optimisation that maximises spectral change under a perceptual budget. CLAHE,
   GLCM, LBP and the non-semantic stage are off in the shipped presets and were not
-  part of the 2026-12-23 measurements.
+  part of the post-fix 2026-12-22 measurements.
 - **Group B** is the swept variable, and the main cue for the SDXL detector.
   Additive Gaussian noise raises the noise floor across the band where the
   fingerprint sits; alone it flips the SDXL detector 5/11, and with it switched off

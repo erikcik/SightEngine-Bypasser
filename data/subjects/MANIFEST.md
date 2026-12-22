@@ -1,8 +1,9 @@
 # data/subjects - the 20 pristine subjects
 
-The unmodified inputs behind every 2026-12-22 open-detector run in `results/`
-and the default input of `bench/ablate.py` (which regenerates
-`results/open-organika-sdxl-detector-20261222/mechanism.json`).
+The unmodified inputs behind every open-detector run in `results/` (the pre-fix
+and post-fix sets, both 2026-12-22) and the default input of `bench/ablate.py`,
+the per-cue ablation behind
+`results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`.
 
 - **Source:** [`poloclub/diffusiondb`](https://huggingface.co/datasets/poloclub/diffusiondb),
   file `images/part-000001.zip` (2M subset, part 1).

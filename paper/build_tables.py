@@ -1,4 +1,4 @@
-"""Rebuild the paired JPEG tables and plot from the 23 December records."""
+"""Rebuild the paired JPEG tables and plot from the post-fix 22 December records."""
 import csv
 import json
 from decimal import Decimal, ROUND_HALF_UP
@@ -8,7 +8,7 @@ from statistics import mean
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 RESULTS = HERE.parent / "results"
-DATE = "20261223"
+DATE = "20261222-postfix"
 RUNS = {"SDXL": "organika-sdxl-detector", "UFD": "universalfakedetect"}
 SIGMAS = ["0.0", "0.004", "0.008", "0.012", "0.02", "0.035", "0.05"]
 PRESETS = {"light": "0.008", "standard": "0.02", "aggressive": "0.05"}

@@ -23,7 +23,7 @@ strengths". Their defining values:
 On the SDXL detector it is `noise_sigma`, not the camera/FFT/JPEG preset level,
 that sets the result: `light` (σ=0.008) flips 0/11 baseline-flagged subjects,
 `standard` (σ=0.02) 7/11 (3/11 with noise off), `aggressive` (σ=0.05) 8/11 (0/11
-with noise off) (2026-12-23, post the FFT brightness fix; see the README Results
+with noise off) (2026-12-22, post the FFT brightness fix; see the README Results
 section). The same presets move the CLIP-semantic UniversalFakeDetect 2-4/9 through
 a different cue (camera/JPEG), so these levels are not transferable across
 detectors.
@@ -33,7 +33,7 @@ detectors.
 - **`noise_sigma`** - standard deviation of additive Gaussian noise as a
   fraction of 255 (so 0.02 ~= 5 gray levels). This is the axis `bench/` sweeps.
   Override it directly with `--noise-sigma` on either CLI. For the SDXL detector it
-  is the variable that carries the effect: in the 2026-12-23 sweep, switching the
+  is the variable that carries the effect: in the post-fix 2026-12-22 sweep, switching the
   noise stage off (`bench.run_bench --no-noise`) dropped the `standard` flip count
   from 7/11 to 3/11 and `aggressive` from 8/11 to 0/11 (UFD, carried by camera/JPEG,
   barely changed).
@@ -52,7 +52,7 @@ Off in all shipped presets.
 - `cutoff` - frequency cutoff (0..1); lower keeps only low frequencies.
 - `strength` - blend ratio for the spectral reshaping (0 = off, 1 = full). After
   the brightness fix, FFT reshaping alone is near-inert on the SDXL detector in the
-  2026-12-23 ablation (1/11 flipped, mean p(AI) 0.98 -> 0.94) and does nothing alone
+  post-fix 2026-12-22 ablation (1/11 flipped, mean p(AI) 0.98 -> 0.94) and does nothing alone
   on UniversalFakeDetect (0/9); the pre-fix 5/11 was an over-exposure artifact.
 - `randomness` - stochastic variation injected into the spectrum.
 - `phase_perturb` - random phase perturbation in radians.

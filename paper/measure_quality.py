@@ -13,7 +13,7 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
-QUALITY = RESULTS / "quality-20261223" / "quality.json"
+QUALITY = RESULTS / "quality-20261222-postfix" / "quality.json"
 
 
 def rgb(path):

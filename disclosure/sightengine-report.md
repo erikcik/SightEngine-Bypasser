@@ -13,11 +13,11 @@ data point so the effect is not read off two chosen checkpoints alone.
 **From:** Maintainer of the SightEngine-Bypasser detector-robustness benchmark
 (https://github.com/erikcik/SightEngine-Bypasser). Independent; **not affiliated
 with, endorsed by, or sponsored by SightEngine.**
-**Dates:** the SightEngine snapshot of record was taken **2026-12-23** through the
+**Dates:** the SightEngine snapshot of record was taken **2026-12-22** through the
 keyless demo, after a fix to an FFT brightness bug in our pipeline (commit
 `0a9f83f`; it had over-exposed the outputs and inflated the effect), so its "after"
-images come from the same fixed pipeline as the 2026-12-23 open-detector numbers
-below. An earlier 2026-12-22 snapshot used the pre-fix, over-exposed images; it is
+images come from the same fixed pipeline as the post-fix 2026-12-22 open-detector numbers
+below. An earlier 2026-12-22 snapshot, taken before the fix, used the pre-fix, over-exposed images; it is
 kept as history in Appendix A and is not comparable.
 **Model under test:** `genai` (AI-generated image detection), as served on the
 public demo on the measurement date. The demo exposes no version string; treat
@@ -43,7 +43,7 @@ decide whether it needs that work.
 
 Before the three SightEngine pairs, here is the same `standard` preset measured on
 two **open** detectors we can test exhaustively (20 pristine `poloclub/diffusiondb`
-subjects, CC0; reported per detector, never pooled; **post-fix, 2026-12-23**). This
+subjects, CC0; reported per detector, never pooled; **post-fix, 2026-12-22**). This
 is the shape to compare against:
 
 | detector | flagged AI at baseline | mean p(AI) before | mean p(AI) after | flipped |
@@ -58,14 +58,14 @@ reshaping alone is **near-inert** (1/11) and camera/JPEG alone is the weakest
 (2/11); for UFD the strongest single cue is **camera/JPEG** (5/9) and FFT does
 nothing (0/9). (The pre-fix reading, which had FFT "carrying the collapse" at
 11/11, was an artifact of the brightness bug.) Full per-cue data:
-`results/open-organika-sdxl-detector-20261223/mechanism.json`. A linear head
+`results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`. A linear head
 retrained on the laundering (frozen backbone) recovers SDXL recall on laundered
 fakes **0.60 → 0.35 → 0.95** (at the cost of a laundered-real false-positive rate
 of 0.15) — i.e. this is cheap to augment against.
 
 ## Summary of the `genai` snapshot (detail in Appendix A)
 
-On 2026-12-23, four images that `genai` flagged as AI-generated were scored before
+On 2026-12-22, four images that `genai` flagged as AI-generated were scored before
 and after the post-fix `standard` preset; the anonymous cap refused the last check,
 so there are **3 complete pairs**. Scores went 0.94/0.94/0.95 → 0.93/0.91/0.95
 (mean **0.943 → 0.930**, Δ −0.013), **0 of 3** flipped below the demo's "Likely
@@ -89,12 +89,12 @@ This is a dated snapshot of one model and is expected to drift.
 2. **Perturbation:** the post-fix `standard` preset (noise σ = 0.02 of 255, FFT
    reshaping, light spatial perturbation, 2× JPEG q70–88 + sensor simulation),
    seed 1. Exact resolved config:
-   `results/vendor-sightengine-20261223/resolved_config_standard.json`.
+   `results/vendor-sightengine-20261222-postfix/resolved_config_standard.json`.
 3. **Scoring:** each image scored **before** (pristine) and **after** (processed)
    through the public web demo, reading the demo's **"GenAI" panel percentage** and
    headline verdict. **No API key and no account were used.**
 
-## Appendix A - the `genai` snapshot (N = 3 complete pairs, post-fix `standard`, seed 1, 2026-12-23)
+## Appendix A - the `genai` snapshot (N = 3 complete pairs, post-fix `standard`, seed 1, 2026-12-22)
 
 | id | GenAI before | GenAI after | Δ | verdict before → after | flipped |
 |---|---|---|---|---|---|
@@ -106,7 +106,7 @@ This is a dated snapshot of one model and is expected to drift.
 
 A per-σ fragility curve (0.008 / 0.02 / 0.035 / 0.05) was **not measured**: the
 anonymous demo caps at 8 checks, which went on 4 subjects × before/after, and the
-8th was refused. Attachments: `results/vendor-sightengine-20261223/results.json`,
+8th was refused. Attachments: `results/vendor-sightengine-20261222-postfix/results.json`,
 `results.csv`, and two demo screenshots under `shots/` (the subj_02 after verdict
 panel and the cap screen on the subj_03 after check).
 
@@ -114,7 +114,7 @@ panel and the cap screen on the subj_03 after check).
 the pre-fix, over-exposed "after" images (SSIM ~0.34) through the same demo: 0/4
 flipped, mean 0.945 → 0.890, one 14-point drop (subj_02). Those afters are a
 different image set, so the two snapshots should not be compared or pooled. Data:
-`results/vendor-sightengine-20261222/`.
+`results/vendor-sightengine-20261222-prefix/`.
 
 ## Limitations (please weigh these before acting on the numbers)
 

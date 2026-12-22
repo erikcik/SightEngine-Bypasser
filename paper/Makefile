@@ -1,7 +1,7 @@
 PAPER = main
-RUNS = ../results/open-organika-sdxl-detector-20261223 ../results/open-universalfakedetect-20261223
+RUNS = ../results/open-organika-sdxl-detector-20261222-postfix ../results/open-universalfakedetect-20261222-postfix
 IMAGES = $(foreach run,$(RUNS),$(run)/fragility.png $(run)/contact_sheet.png) \
-         $(wildcard ../results/vendor-sightengine-20261223/shots/*.png)
+         $(wildcard ../results/vendor-sightengine-20261222-postfix/shots/*.png)
 INPUTS = data/matrix.tex data/sweep.tex data/samples.tex data/sigma_sweep.dat \
          ../configs/light.yaml ../configs/standard.yaml ../configs/aggressive.yaml
 

@@ -1,7 +1,7 @@
-# Remeasurement record for 23 December 2026
+# Post-fix remeasurement record for 22 December 2026
 
-The paper uses `results/*-20261223/`. Each arrow below maps the historical
-22 December value on the left to the corrected result on the right.
+The paper uses `results/*-20261222-postfix/`. Each arrow below maps the historical
+pre-fix value on the left to the corrected post-fix result on the right.
 Commit `0a9f83f` sets the FFT radial gain at DC to one and restores each
 channel's mean and contrast before blending. The earlier build clipped
 highlights, overstating the SDXL effect and making spectral reshaping
@@ -12,7 +12,7 @@ The open runs retain the subjects, seed, detectors, threshold and noise grid.
 SDXL originally flagged 11/20 with mean 0.9797 on its flags. UFD flagged
 9/20 with mean 0.9168 on its flags. False positives on the unmodified
 photographs remain 2/3 and 0/3. The separate [previously processed
-set](../results/secondary-double-laundering-20261223/_summary.json) has
+set](../results/secondary-double-laundering-20261222-postfix/_summary.json) has
 zero eligible images for either detector (0/8 each, mean scores 0.051
 and 0.027), so no conditional flip rate exists for that set.
 
@@ -20,7 +20,7 @@ and 0.027), so no conditional flip rate exists for that set.
 
 Noise **on** uses the preset's own sigma (light 0.008, standard 0.02, aggressive 0.05),
 eligible-subset mean & flips at that sigma. Noise **off** uses sigma 0.0 of the
-`--no-noise` run. See the [summary table](../results/_summary_table_20261223.json).
+`--no-noise` run. See the [summary table](../results/_summary_table_20261222-postfix.json).
 
 | detector | preset | noise | flips OLD→NEW | mean after OLD→NEW |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ in both sets.
 
 ## 2. Per-cue ablation
 
-The [ablation record](../results/open-organika-sdxl-detector-20261223/mechanism.json)
+The [ablation record](../results/open-organika-sdxl-detector-20261222-postfix/mechanism.json)
 reports flips and mean p(AI) on the original flags.
 
 ### SDXL (n=11), baseline 0.9797, 0/11
@@ -77,7 +77,7 @@ for SDXL and 5/9 versus 4/9 for UFD.
 
 ## 3. Quality (LPIPS / SSIM)
 
-The [quality record](../results/quality-20261223/quality.json) gives standard
+The [quality record](../results/quality-20261222-postfix/quality.json) gives standard
 sweep means over each detector’s original flags. The historical values
 come from the sweep table in commit `653723b`.
 
@@ -96,7 +96,7 @@ other stages too and reverses 8/11.
 
 ## 4. Hardening retrain (harden_results.json)
 
-The [retraining record](../results/open-organika-sdxl-detector-20261223/harden_results.json)
+The [retraining record](../results/open-organika-sdxl-detector-20261222-postfix/harden_results.json)
 now includes measured `clean_real_fpr` and `laundered_real_fpr` fields.
 
 | metric | OLD → NEW |
@@ -124,8 +124,8 @@ come from Cats vs Dogs, so subject matter is a possible shortcut.
 
 ## 5. SightEngine public demo
 
-The [23 December record](../results/vendor-sightengine-20261223/results.json)
-supersedes the [22 December observation](../results/vendor-sightengine-20261222/)
+The [post-fix 22 December record](../results/vendor-sightengine-20261222-postfix/results.json)
+supersedes the [pre-fix 22 December observation](../results/vendor-sightengine-20261222-prefix/)
 for the current paper. These are separate snapshots.
 
 | Subject | GenAI before | Standard after | Change in points | Verdict flipped |

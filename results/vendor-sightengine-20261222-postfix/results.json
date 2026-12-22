@@ -1,0 +1,49 @@
+{
+  "detector": "sightengine-genai-demo",
+  "stream": "vendor",
+  "date": "2026-12-22",
+  "build": "post-FFT-fix (0a9f83f)",
+  "access": "public web demo, unauthenticated, non-affiliated",
+  "preset": "standard",
+  "seed": 1,
+  "threshold": 0.5,
+  "cap": "anonymous checks exhausted at 8; subj_03 after check gated",
+  "shots": [
+    "shots/subj_02__after__verdict.png",
+    "shots/subj_03__after__capped.png"
+  ],
+  "samples": [
+    {
+      "id": "subj_00",
+      "ai_probability_before": 0.94,
+      "ai_probability_after": 0.93,
+      "verdict_before": "Likely AI-generated",
+      "verdict_after": "Likely AI-generated",
+      "flipped": false
+    },
+    {
+      "id": "subj_01",
+      "ai_probability_before": 0.94,
+      "ai_probability_after": 0.91,
+      "verdict_before": "Likely AI-generated",
+      "verdict_after": "Likely AI-generated",
+      "flipped": false
+    },
+    {
+      "id": "subj_02",
+      "ai_probability_before": 0.95,
+      "ai_probability_after": 0.95,
+      "verdict_before": "Likely AI-generated",
+      "verdict_after": "Likely AI-generated",
+      "flipped": false
+    },
+    {
+      "id": "subj_03",
+      "ai_probability_before": 0.95,
+      "ai_probability_after": null,
+      "verdict_before": "Likely AI-generated",
+      "verdict_after": "gated",
+      "flipped": false
+    }
+  ]
+}

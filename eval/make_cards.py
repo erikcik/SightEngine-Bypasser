@@ -6,7 +6,7 @@ outputs, renders one card per subject (via eval.render_cards.score_card) and a
 contact sheet of the baseline-flagged pairs, both at the preset's own Gaussian
 sigma unless ``--sigma`` overrides. For the README; invents nothing.
 
-    PYTHONPATH=. python -m eval.make_cards results/open-organika-sdxl-detector-20261223
+    PYTHONPATH=. python -m eval.make_cards results/open-organika-sdxl-detector-20261222-postfix
 """
 
 from __future__ import annotations

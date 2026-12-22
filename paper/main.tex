@@ -15,9 +15,9 @@
 \makeatletter
 \let\inputrows\@@input
 \makeatother
-\newcommand{\sdxldir}{../results/open-organika-sdxl-detector-20261223}
-\newcommand{\ufddir}{../results/open-universalfakedetect-20261223}
-\newcommand{\shots}{../results/vendor-sightengine-20261223/shots}
+\newcommand{\sdxldir}{../results/open-organika-sdxl-detector-20261222-postfix}
+\newcommand{\ufddir}{../results/open-universalfakedetect-20261222-postfix}
+\newcommand{\shots}{../results/vendor-sightengine-20261222-postfix/shots}
 \newcommand{\pai}{\ensuremath{p(\mathrm{AI})}}
 \newcommand{\standard}{\textsc{standard}}
 \newcommand{\photofprchange}{from 0.00 to 0.15}
@@ -253,7 +253,7 @@ JPEG quality & 88--96 & 70--88 & 43--75\\
 \label{sec:protocol}
 
 \paragraph{Detectors and inputs.}
-The 23 December 2026 runs cover 20 distinct Stable Diffusion images
+The post-fix 22 December 2026 runs cover 20 distinct Stable Diffusion images
 from the first part of DiffusionDB \citep{diffusiondb}. We selected them by file
 order and size before scoring (Appendix~\ref{app:provenance}).
 The primary detector, \texttt{Organika/sdxl-detector} (SDXL), is a Swin
@@ -364,7 +364,7 @@ in either condition.
 
 \begin{table}[!htb]
 \centering
-\caption{Preset comparison for the 23 December 2026 runs. Before and after means
+\caption{Preset comparison for the post-fix 22 December 2026 runs. Before and after means
 use the same baseline-flagged subset within each detector. Noise on uses
 the preset's own $\sigma$. Noise off disables the additive Gaussian stage.
 All outputs here use a final JPEG save.}
@@ -646,7 +646,7 @@ recognise a particular preset from its output.
 
 \textbf{Vendor scope.}
 The three complete pairs in Appendix~\ref{app:vendor} describe one
-public demo on 23 December 2026. The cap blocked the fourth comparison and
+public demo on 22 December 2026, post-fix. The cap blocked the fourth comparison and
 left no controls or noise sweep. Format and metadata changed with the
 pixels. The service disclosed neither a model version nor the relationship
 between its displayed percentage and an API score. No inference about its
@@ -783,9 +783,9 @@ done
 
 \paragraph{Score and quality tables.}
 Run \texttt{python paper/build\_tables.py} to rebuild the preset matrix,
-sweep, subject table and plot data from the 20261223 records. The script
+sweep, subject table and plot data from the post-fix \path{*-20261222-postfix} records. The script
 checks each zero-noise score against the separate noise-off run and joins
-\path{results/quality-20261223/quality.json} by subject and $\sigma$.
+\path{results/quality-20261222-postfix/quality.json} by subject and $\sigma$.
 LPIPS uses AlexNet v0.1 on RGB scaled to $[-1,1]$. SSIM uses the RGB
 channel axis and a data range of 255.
 
@@ -869,7 +869,7 @@ missed images.
 \begin{figure}[!htb]
 \centering
 \contactsheet{\sdxldir}{.453125}{.546875}{.46}
-\caption{SDXL contact sheet, 23 December 2026. The first eight eligible
+\caption{SDXL contact sheet, 22 December 2026, post-fix. The first eight eligible
 subjects appear in file order down the left block, then down the right.
 Each pair shows the original on the left and the \standard{} JPEG on the
 right at $\sigma=0.020$. Five of these eight lose their flags
@@ -881,7 +881,7 @@ right at $\sigma=0.020$. Five of these eight lose their flags
 \begin{figure}[!htb]
 \centering
 \contactsheet{\ufddir}{.422043}{.577957}{.42}
-\caption{UFD contact sheet, 23 December 2026. Among the first eight
+\caption{UFD contact sheet, 22 December 2026, post-fix. Among the first eight
 eligible subjects, 02, 03, 04 and 17 lose their flags at $\sigma=0.020$.
 The ninth, subject 18, retains its flag with a score of 0.637
 (Table~\ref{tab:persample}).}
@@ -892,7 +892,7 @@ The ninth, subject 18, retains its flag with a score of 0.637
 \section{SightEngine case note}
 \label{app:vendor}
 
-On 23 December 2026 we submitted the first four DiffusionDB subjects
+On 22 December 2026, with the post-fix build, we submitted the first four DiffusionDB subjects
 in file order and their corrected \standard{} JPEGs (seed 1) to the
 public SightEngine \texttt{genai} demo \citep{sightengine2026}. We used
 no account or API key. The demo's eight-check limit blocked the eighth
@@ -901,7 +901,7 @@ from both paired means and the flip count (Table~\ref{tab:vendor}).
 
 \begin{table}[!htb]
 \centering
-\caption{SightEngine demo, 23 December 2026. Scores are displayed GenAI
+\caption{SightEngine demo, 22 December 2026, post-fix. Scores are displayed GenAI
 percentages. Changes are percentage points. A dash denotes an unavailable
 comparison.}
 \label{tab:vendor}
@@ -934,17 +934,17 @@ Of the three complete pairs, only subject 02 qualified for both open subsets.
 These data cannot rank the detectors or establish vendor robustness.
 
 \paragraph{Historical record.}
-The separate 22 December 2026 snapshot used the pre-fix build.
+The separate, earlier 22 December 2026 snapshot used the pre-fix build.
 Across four complete pairs the mean fell from 94.5\% to 89.0\% with
 0/4 flips. We keep those observations separate because the processing,
-completed sample and observation date differ. The service exposes no
+completed sample and observation time differ. The service exposes no
 model version or verified mapping from demo percentages to API scores.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=.49\linewidth]{\shots/subj_02__after__verdict.png}\hfill
 \includegraphics[width=.49\linewidth]{\shots/subj_03__after__capped.png}
-\caption{Both archived demo screenshots from 23 December 2026. The
+\caption{Both archived demo screenshots from 22 December 2026, post-fix. The
 processed copy of 02 received 95\% (left). The anonymous limit blocked
 the processed copy of 03 (right), leaving its verdict unknown.}
 \label{fig:vendor}

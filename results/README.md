@@ -4,9 +4,9 @@ This directory holds measured evidence. The figures in the top-level README are
 filled from here once a run has been done; each run keeps its own `results.json`
 so it can be reproduced and dated.
 
-## The FFT brightness fix (why there are two dated sets)
+## The FFT brightness fix (why there are two sets from one day)
 
-The `-20261222` runs were produced **before** the FFT reconstruction fix (commit
+The `-20261222-prefix` runs were produced **before** the FFT reconstruction fix (commit
 `0a9f83f`). That pipeline rode up in brightness (the 1/√f target diverges at DC),
 so the outputs clipped toward white - mean luminance roughly doubled, SSIM ~0.34 -
 and the over-exposure was doing part of the detector's work. The fix keeps the DC
@@ -15,26 +15,31 @@ reshaping, not an exposure lift. **The honest one line: the fix makes the effect
 weaker but the images photographic** (SSIM ~0.34 → ~0.66), and with the exposure
 artifact gone Gaussian noise rather than FFT reshaping carries the SDXL result.
 
-The `-20261223` set is the **post-fix** re-measurement and is what the top-level
-README, `DEFENSE.md` and `mechanism.json` now cite. The `-20261222` set is **kept
+The `-20261222-postfix` set is the **post-fix** re-measurement and is what the top-level
+README, `DEFENSE.md` and `mechanism.json` now cite. The `-20261222-prefix` set is **kept
 unchanged as the pre-fix record**; `paper/REMEASURE.md` maps every new number to
 the old one it replaces.
 
-## Runs committed (post-fix, `-20261223`)
+Both sets are from 2026-12-22 (local time, UTC+3). The pre-fix runs' `meta.created`
+stamps fall between 00:07 and 00:48, `0a9f83f` was committed at 01:28, and the
+post-fix re-measurement ran 01:39-01:49. The `-prefix` / `-postfix` suffix, not
+the date, tells the two sets apart.
 
-- `open-organika-sdxl-detector-20261223/` — primary open detector (SDXL), standard
+## Runs committed (post-fix, `-20261222-postfix`)
+
+- `open-organika-sdxl-detector-20261222-postfix/` — primary open detector (SDXL), standard
   preset noise-on sweep; also holds `mechanism.json` (both detectors) and
   `harden_results.json`.
-- `open-organika-sdxl-detector-{light,aggressive}-20261223/` and
-  `open-organika-sdxl-detector-{light,standard,aggressive}-nonoise-20261223/`.
-- `open-universalfakedetect-20261223/` and its `{light,aggressive}` +
+- `open-organika-sdxl-detector-{light,aggressive}-20261222-postfix/` and
+  `open-organika-sdxl-detector-{light,standard,aggressive}-nonoise-20261222-postfix/`.
+- `open-universalfakedetect-20261222-postfix/` and its `{light,aggressive}` +
   `{...}-nonoise` runs — second open detector (UFD).
-- `quality-20261223/` — LPIPS/SSIM perceptual-cost pass (now a live result).
-- `secondary-double-laundering-20261223/` — double-laundering of the 8 provided
+- `quality-20261222-postfix/` — LPIPS/SSIM perceptual-cost pass (now a live result).
+- `secondary-double-laundering-20261222-postfix/` — double-laundering of the 8 provided
   ComfyUI images (both read "real" at baseline; re-measured through the fixed
   pipeline).
-- `vendor-sightengine-20261223/` - **SightEngine `genai` vendor case note,
-  2026-12-23, post-fix** (dated, unauthenticated, non-affiliated public-demo
+- `vendor-sightengine-20261222-postfix/` - **SightEngine `genai` vendor case note,
+  2026-12-22, post-fix** (dated, unauthenticated, non-affiliated public-demo
   snapshot). This is the vendor data of record: 3 complete before/after pairs and
   a 4th gated by the anonymous 8-check cap, 0/3 flipped, GenAI 94/94/95% →
   93/91/95%. Holds `results.json`/`results.csv`, the post-fix `processed/` images,
@@ -43,16 +48,16 @@ the old one it replaces.
   PNG confound, and a subset not row-aligned with the open detectors; see its
   `README.md`.
 
-## Pre-fix record (kept, `-20261222`)
+## Pre-fix record (kept, `-20261222-prefix`)
 
-- `open-*-20261222/` — the pre-fix open-detector runs (SDXL + UFD, all presets,
+- `open-*-20261222-prefix/` — the pre-fix open-detector runs (SDXL + UFD, all presets,
   noise on/off), kept for comparison.
-- `secondary-double-laundering-20261222/` — pre-fix secondary study.
-- `vendor-sightengine-20261222/` - **pre-fix SightEngine history, 2026-12-22**
+- `secondary-double-laundering-20261222-prefix/` — pre-fix secondary study.
+- `vendor-sightengine-20261222-prefix/` - **pre-fix SightEngine history, 2026-12-22**
   (dated, unauthenticated, non-affiliated public-demo snapshot; N=4, keyless
   anonymous cap, no controls). Its "after" images used the over-exposed pipeline,
-  so it is not comparable to the `-20261223` numbers, vendor or open; superseded by
-  `vendor-sightengine-20261223/`.
+  so it is not comparable to the `-20261222-postfix` numbers, vendor or open; superseded by
+  `vendor-sightengine-20261222-postfix/`.
 
 Do not hand-enter numbers into this directory or the README. Every value must
 come from a runner (`eval/run_eval.py`, `bench/run_bench.py`, or
@@ -60,8 +65,8 @@ come from a runner (`eval/run_eval.py`, `bench/run_bench.py`, or
 it can be reproduced and dated.
 
 Ablation and preset runs are not interchangeable. The per-cue `full_no_noise`
-row in `open-organika-sdxl-detector-20261223/mechanism.json` (SDXL 2/11) and the
-`--no-noise` preset run in `open-organika-sdxl-detector-standard-nonoise-20261223/`
+row in `open-organika-sdxl-detector-20261222-postfix/mechanism.json` (SDXL 2/11) and the
+`--no-noise` preset run in `open-organika-sdxl-detector-standard-nonoise-20261222-postfix/`
 (3/11) use the same pipeline settings and differ only in the final save format:
 `bench/ablate.py` writes PNG, the preset runs end on a JPEG save. They are not
 two measurements of one thing.

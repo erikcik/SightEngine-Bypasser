@@ -37,7 +37,7 @@ single-stage configs in `configs/ablation/` (noise-only, fft-only,
 camera/JPEG-only, full-minus-noise) and the full `standard` preset over a
 subject directory, and writes mean AI-probability and flip counts per cue over
 the baseline-flagged subset. This is how
-`results/open-organika-sdxl-detector-20261223/mechanism.json` was produced; the
+`results/open-organika-sdxl-detector-20261222-postfix/mechanism.json` was produced; the
 20 subjects it used ship in `data/subjects/` (see its `MANIFEST.md`).
 
 ```bash
@@ -62,10 +62,13 @@ encode, not as two measurements of one thing.
 `bench/reproduce.py` drives the whole open-detector set in one pass (both
 detectors × {light, standard, aggressive} × {noise-on 7-σ sweep, noise-off},
 controls, and the per-cue ablation) into fresh `results/*-<date>/` directories,
-using the repo's fixed `sebp` pipeline:
+using the repo's fixed `sebp` pipeline. Give it a fresh tag (today's date is the
+default); reusing a committed tag such as `20261222-postfix` would write into the
+committed run directories and `results/_reproduce_summary_20261222-postfix.json`:
 
 ```bash
-PYTHONPATH=. python -m bench.reproduce --date 20261223 --stage all
+DATE=$(date +%Y%m%d)
+PYTHONPATH=. python -m bench.reproduce --date "$DATE" --stage all
 ```
 
 The per-run `results.csv` + `README.md`, before/after cards + contact sheets, the
@@ -75,9 +78,9 @@ double-laundering secondary set are produced by:
 ```bash
 python -m bench.run_readme results/<run-dir> <date>     # results.csv + README.md
 python -m eval.make_cards  results/<run-dir>            # cards/ + contact_sheet.png
-python -m bench.summarize  --date 20261223             # results/_summary_table_<date>.json
-python -m eval.quality_pass --date 20261223            # results/quality-<date>/quality.json
-python -m bench.secondary   --date 20261223            # double-laundering of data/secondary/
+python -m bench.summarize  --date "$DATE"             # results/_summary_table_<date>.json
+python -m eval.quality_pass --date "$DATE"            # results/quality-<date>/quality.json
+python -m bench.secondary   --date "$DATE"            # double-laundering of data/secondary/
 ```
 
 ## Hardening retrain (break and recover)
@@ -92,7 +95,7 @@ head. The corpus (80 train + 20 test per class, real = `cats_vs_dogs`, fake =
 ```bash
 PYTHONPATH=. python -m bench.retrain \
     --corpus data/corpus \
-    --out results/open-organika-sdxl-detector-20261223/harden_results.json
+    --out results/open-organika-sdxl-detector-20261222-postfix/harden_results.json
 ```
 
 The three limits travel with the recovery number: it hardens against the *training*

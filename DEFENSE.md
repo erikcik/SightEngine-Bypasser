@@ -11,7 +11,7 @@ measured fragility curve; fill it from your run and keep the date.
 ## Headline: break the detector, then buy it back
 
 The single most useful number here, measured on the primary detector
-(`Organika/sdxl-detector`, 2026-12-23): its recall on laundered fakes drops, and a
+(`Organika/sdxl-detector`, 2026-12-22, post-fix): its recall on laundered fakes drops, and a
 retrain on the *same* laundering recovers it.
 
 | SDXL head | clean fake recall | post-laundering fake recall | laundered-real FPR |
@@ -28,7 +28,7 @@ original head's clean-real FPR is already 0.10); **(3)** the real class is
 ViT backbone and retrains a linear head on CLS features over **80 train + 20 test
 per class**, real (`cats_vs_dogs`) / fake (`diffusiondb`), with the standard-preset
 laundering as augmentation; a full fine-tune should do at least as well. Data:
-`results/open-organika-sdxl-detector-20261223/harden_results.json`.
+`results/open-organika-sdxl-detector-20261222-postfix/harden_results.json`.
 
 ## 1. Which cue moves which detector
 
@@ -44,7 +44,7 @@ and read the curve. Typical structure to look for:
   noise-only cue and barely changes with the noise stage off (`run_bench
   --no-noise`), it is relying on noise robustness; run
   `python -m bench.ablate --detector <yours>` to find your own ranking.
-  Measured (2026-12-23, after the FFT brightness fix `0a9f83f`;
+  Measured (2026-12-22, after the FFT brightness fix `0a9f83f`;
   `Organika/sdxl-detector`, 20 diffusiondb subjects, 11 flagged at baseline, mean
   p(AI) 0.98): the Gaussian-noise stage is now the **main driver**. Per-cue mean
   p(AI) over the flagged subset: noise-only 0.55 (5/11 flip), fft-only **0.94
@@ -54,13 +54,13 @@ and read the curve. Typical structure to look for:
   of the pre-fix reading, where the over-exposed FFT output flipped 10/11 with
   noise off. So the SDXL result is driven by Gaussian noise, with FFT-only and the
   whole non-noise pipeline near-inert - which corrects *both* the original "noise +
-  JPEG laundering" hypothesis and the 2026-12-22 "spectral reshaping dominates"
+  JPEG laundering" hypothesis and the pre-fix "spectral reshaping dominates"
   reading (that was a brightness-bug artifact). The second-arm detector
   (`UniversalFakeDetect`, CLIP:ViT-L/14) now moves 4/9 under the full pipeline and
   is carried by a *different* cue - camera/JPEG-only 5/9 (its strongest), FFT-only
   0/9 - so **fragility is detector-specific: measure per detector, never pool.**
-  Raw per-cue data: `results/open-organika-sdxl-detector-20261223/mechanism.json`.
-- **Vendor snapshot (SightEngine `genai`, dated, keyless).** Measured 2026-12-23,
+  Raw per-cue data: `results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`.
+- **Vendor snapshot (SightEngine `genai`, dated, keyless).** Measured 2026-12-22,
   after the FFT fix, through SightEngine's public web demo (unauthenticated,
   non-affiliated, model version whatever was live that day; GenAI panel score,
   API field mapping unverified). The anonymous cap (8 checks) left **3 complete
@@ -78,8 +78,8 @@ and read the curve. Typical structure to look for:
   open detectors: subj_01 is flagged by neither at baseline, and only two of the
   four are in UniversalFakeDetect's flagged set. A keyed rerun (free tier, 50/day)
   is the way to add controls and a curve. Data:
-  `results/vendor-sightengine-20261223/`; pre-fix history (over-exposed afters,
-  not comparable): `results/vendor-sightengine-20261222/`; disclosure draft:
+  `results/vendor-sightengine-20261222-postfix/`; pre-fix history (over-exposed afters,
+  not comparable): `results/vendor-sightengine-20261222-prefix/`; disclosure draft:
   `disclosure/sightengine-report.md`.
 - **Texture-statistic detectors** (GLCM/LBP-style second-order features): the
   pipeline includes GLCM/LBP normalization and camera simulation stages, but **no
@@ -94,7 +94,7 @@ and read the curve. Typical structure to look for:
 
 All of them are cheap to add to a training/augmentation pipeline, which is why a
 robust detector should already include them. The per-cue ablation
-(`mechanism.json`, 2026-12-23) sets the priorities: augment each cue on its own
+(`mechanism.json`, 2026-12-22, post-fix) sets the priorities: augment each cue on its own
 and in combination, and rank the cues per detector, because the ranking differs
 between detectors.
 
@@ -166,9 +166,9 @@ keep the dated `results.json`, and watch the collapse point move. The intended
 end state is a detector whose fragility curve stays flat across the sigma range
 this tool sweeps.
 
-## 6. What the per-cue measurement here implies (2026-12-23)
+## 6. What the per-cue measurement here implies (2026-12-22, post-fix)
 
-The ablation in `results/open-organika-sdxl-detector-20261223/mechanism.json`
+The ablation in `results/open-organika-sdxl-detector-20261222-postfix/mechanism.json`
 sharpens the augmentation advice above from "add these perturbations" to:
 
 - **Augment per cue, and know which cue carries your detector.** For the SDXL
@@ -181,7 +181,7 @@ sharpens the augmentation advice above from "add these perturbations" to:
   sets the SDXL result** (the inverse of the pre-fix reading, which was driven by a
   brightness artifact). Still put every cue and its combinations in the set, but
   weight toward the one that moves your detector. Noise-off runs:
-  `results/open-organika-sdxl-detector-{light,standard,aggressive}-nonoise-20261223/`.
+  `results/open-organika-sdxl-detector-{light,standard,aggressive}-nonoise-20261222-postfix/`.
 - **Augment per detector.** The same pipeline dents the SDXL classifier (7/11,
   via noise) and moves the CLIP-semantic probe (4/9, via camera/JPEG) through
   *different* cues. A curriculum tuned to one detector's weak cue does nothing for

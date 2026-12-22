@@ -8,7 +8,7 @@ the dated run directories, using the exact derivation the README/paper use:
 Writes results/_summary_table_<date>.json and prints a Markdown table. One
 source of truth for the prose update and paper/REMEASURE.md.
 
-    PYTHONPATH=. python -m bench.summarize --date 20261223
+    PYTHONPATH=. python -m bench.summarize --date 20261222-postfix
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def cell(base, preset, noise_on, date):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="bench.summarize")
-    ap.add_argument("--date", default="20261223")
+    ap.add_argument("--date", default="20261222-postfix")
     ns = ap.parse_args(argv)
 
     table = {}

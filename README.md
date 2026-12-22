@@ -40,8 +40,8 @@ Generative models often leave cues a pixel-based detector keys on - a frequency
 fingerprint from the generator's upsampler, texture statistics, learned CNN
 features. This benchmark decomposes *which* of those cues actually carry a
 detector's verdict, per cue and per detector, with a dated per-cue
-ablation (2026-12-23; see [Results](#results) and
-[`mechanism.json`](results/open-organika-sdxl-detector-20261223/mechanism.json)).
+ablation (2026-12-22, post-fix; see [Results](#results) and
+[`mechanism.json`](results/open-organika-sdxl-detector-20261222-postfix/mechanism.json)).
 
 The lead finding is that **the cues are non-additive, do not sit on a single
 strength dial, and differ by detector**. For the primary `Organika/sdxl-detector`:
@@ -64,7 +64,7 @@ strength dial, and differ by detector**. For the primary `Organika/sdxl-detector
 
 This is a second correction to the project's framing. The original hypothesis
 (moderate Gaussian noise degrades the fingerprint, a JPEG round-trip launders the
-residual) was already wrong; the 2026-12-22 set then over-stated the spectral
+residual) was already wrong; the pre-fix 2026-12-22 set then over-stated the spectral
 stage because a brightness bug in the FFT reconstruction over-exposed the outputs
 (mean luminance ~doubled, SSIM ~0.34), and that over-exposure - not the reshaping
 itself - was doing the work. The fix (commit `0a9f83f`) keeps the DC term and
@@ -173,19 +173,19 @@ number was recorded; they are not "recommended attack strengths".
 
 ## Results
 
-Measured 2026-12-23 on 20 pristine Stable-Diffusion subjects
+Measured 2026-12-22 on 20 pristine Stable-Diffusion subjects
 (`poloclub/diffusiondb` part-000001, CC0; selected by the dataset's ground-truth
 AI label, sha256-listed per run), after the FFT brightness fix (commit `0a9f83f`;
 see [What the FFT fix changed](#what-the-fft-fix-changed)). Two detectors, reported
 **per detector, never pooled**. Full data:
-[`results/open-organika-sdxl-detector-20261223/`](results/open-organika-sdxl-detector-20261223/)
+[`results/open-organika-sdxl-detector-20261222-postfix/`](results/open-organika-sdxl-detector-20261222-postfix/)
 (primary) and
-[`results/open-universalfakedetect-20261223/`](results/open-universalfakedetect-20261223/)
-(second arm). The pre-fix 2026-12-22 set is kept for comparison; a keyless, dated,
-**post-fix** (2026-12-23) SightEngine snapshot is in the "Vendor case note (dated)"
+[`results/open-universalfakedetect-20261222-postfix/`](results/open-universalfakedetect-20261222-postfix/)
+(second arm). The pre-fix 2026-12-22 set (run about an hour earlier) is kept for comparison; a keyless, dated,
+**post-fix** (2026-12-22) SightEngine snapshot is in the "Vendor case note (dated)"
 subsection below - reported separately and never pooled with these.
 
-**Headline (2026-12-23).** On 20 diffusiondb subjects - Stable-Diffusion-v1.4-era
+**Headline (2026-12-22, post-fix).** On 20 diffusiondb subjects - Stable-Diffusion-v1.4-era
 generations scored by an SDXL-specialised detector, a train/test generator
 mismatch that is itself why only **11/20** (SDXL) and **9/20** (UFD) read "AI" at
 baseline - the `standard` preset **dents** `Organika/sdxl-detector` from mean
@@ -218,7 +218,7 @@ standard 0.02, aggressive 0.05); "noise off" disables the Gaussian stage entirel
 
 *Flip counts are over the baseline-flagged subset only (SDXL n=11, UFD n=9) and
 are never pooled across detectors. Per-run data in each
-`results/open-*-<preset>[-nonoise]-20261223/results.json`; noise-off runs
+`results/open-*-<preset>[-nonoise]-20261222-postfix/results.json`; noise-off runs
 cross-check the σ=0 column of the noise-on sweeps. The per-cue `full_no_noise`
 row in `mechanism.json` (SDXL 2/11) and the `standard` noise-off row here (3/11)
 use the same pipeline settings and differ only in the final save format (the
@@ -251,7 +251,7 @@ it calls two real photos "AI" at p 0.999 and 0.895 - while `UniversalFakeDetect`
 is 0/3. The SDXL detector both over-flags real photos *and* is dented under
 processing; its 55% baseline flag rate and its flips should both be read with that
 unreliability in mind.
-[`controls_fp.json`](results/open-organika-sdxl-detector-20261223/controls_fp.json).
+[`controls_fp.json`](results/open-organika-sdxl-detector-20261222-postfix/controls_fp.json).
 
 **Break and recover (primary detector).** The SDXL head's recall on laundered
 fakes drops 0.60 -> 0.35 (a smaller break than the pre-fix 0.05, because the
@@ -260,22 +260,22 @@ backbone) recovers it to 0.95 (clean recall 0.95), at the cost of a laundered-re
 false-positive rate of 0.15. That recovery carries three limits: it hardens against
 the training preset only (`standard`), it raises the photo false-positive rate, and
 the real class is cats-vs-dogs only. See
-[`harden_results.json`](results/open-organika-sdxl-detector-20261223/harden_results.json)
+[`harden_results.json`](results/open-organika-sdxl-detector-20261222-postfix/harden_results.json)
 and [`DEFENSE.md`](DEFENSE.md).
 
-![SDXL fragility curve](results/open-organika-sdxl-detector-20261223/fragility.png)
+![SDXL fragility curve](results/open-organika-sdxl-detector-20261222-postfix/fragility.png)
 
-![before/after contact sheet](results/open-organika-sdxl-detector-20261223/contact_sheet.png)
+![before/after contact sheet](results/open-organika-sdxl-detector-20261222-postfix/contact_sheet.png)
 
 Before/after score cards:
-[`results/open-organika-sdxl-detector-20261223/cards/`](results/open-organika-sdxl-detector-20261223/cards/).
+[`results/open-organika-sdxl-detector-20261222-postfix/cards/`](results/open-organika-sdxl-detector-20261222-postfix/cards/).
 Determinism is **pixel-level**: identical input + preset + seed give bit-identical
 pixels; output *file* bytes differ only because the fabricated EXIF stamps the
 current time, so compare decoded pixels, not file hashes.
 
 ### What the FFT fix changed
 
-The 2026-12-22 set ran a pipeline whose FFT reconstruction rode up in brightness
+The pre-fix 2026-12-22 set ran a pipeline whose FFT reconstruction rode up in brightness
 (the 1/√f target diverges at DC), so the outputs clipped toward white - mean
 luminance roughly doubled, SSIM ~0.34 - and that over-exposure was doing part of
 the detector's work. Commit `0a9f83f` keeps the input's DC term and re-matches each
@@ -284,13 +284,13 @@ lift. **The honest one line: the fix makes the effect weaker but the images
 photographic** - outputs now read like long exposures instead of white blobs (SSIM
 ~0.34 -> ~0.66, LPIPS ~0.81 -> ~0.39 over the SDXL subset) - and, with the exposure
 artifact gone, Gaussian noise rather than FFT reshaping is the cue that carries the
-SDXL result. The 2026-12-22 directories are kept as the pre-fix record.
+SDXL result. The `-20261222-prefix` directories are kept as the pre-fix record.
 
 ### Correction to the hypothesis above
 
 The "How it works" hypothesis - *moderate Gaussian noise degrades the fingerprint
 and a JPEG round-trip launders the residual* - is **not** what the measurement
-shows for these detectors (2026-12-23), and the 2026-12-22 "spectral reshaping
+shows for these detectors (2026-12-22, post-fix), and the pre-fix "spectral reshaping
 dominates" reading was itself an artifact of the brightness bug:
 
 - **Gaussian noise *is* the SDXL driver now.** Noise alone flips 5/11 of the SDXL
@@ -305,7 +305,7 @@ dominates" reading was itself an artifact of the brightness bug:
 - **The cues are non-additive and detector-specific.** For UFD, camera/JPEG alone
   is the *strongest* single cue (5/9), FFT alone does nothing (0/9), and the full
   `standard` preset flips 4/9. Per-cue data:
-  [`mechanism.json`](results/open-organika-sdxl-detector-20261223/mechanism.json).
+  [`mechanism.json`](results/open-organika-sdxl-detector-20261222-postfix/mechanism.json).
 
 Regenerate the per-cue data from the shipped subjects
 ([`data/subjects/`](data/subjects/MANIFEST.md)) with
@@ -316,7 +316,7 @@ Regenerate the per-cue data from the shipped subjects
 ### Vendor case note (dated)
 
 A **dated black-box snapshot** of SightEngine's public `genai` detector, taken
-through its public web demo on **2026-12-23**, **unauthenticated and
+through its public web demo on **2026-12-22**, **unauthenticated and
 non-affiliated**, **after the FFT brightness fix** (`0a9f83f`), so the "after"
 images are the photographic post-fix outputs (SSIM ~0.66 at this preset), the same
 pipeline as the open-detector table above. It is one dated data point that drifts
@@ -325,7 +325,7 @@ and **not** a claim that the tool "defeats SightEngine." This is the
 robustness-report framing; the report addressed to the vendor is
 [`disclosure/sightengine-report.md`](disclosure/sightengine-report.md) and this is
 its Appendix A. Full data + caveats:
-[`results/vendor-sightengine-20261223/`](results/vendor-sightengine-20261223/).
+[`results/vendor-sightengine-20261222-postfix/`](results/vendor-sightengine-20261222-postfix/).
 
 **The cap is part of the result, not a footnote.** The public demo allows only
 **8 anonymous checks**, then gates further use behind account signup. Those 8 went
@@ -379,14 +379,14 @@ the pre-fix, over-exposed "after" images through the same demo: 0/4 flipped, mea
 GenAI 0.945 → 0.890, with one 14-point drop (subj_02). Those afters are a different
 image set (SSIM ~0.34, clipped toward white), so the two snapshots are not
 comparable and should not be pooled. Data:
-[`results/vendor-sightengine-20261222/`](results/vendor-sightengine-20261222/).
+[`results/vendor-sightengine-20261222-prefix/`](results/vendor-sightengine-20261222-prefix/).
 
-The measurement and its bound, 2026-12-23 - a verdict panel (subj_02 after,
+The measurement and its bound, 2026-12-22 (post-fix) - a verdict panel (subj_02 after,
 95%, unmoved) and the anonymous cap that stopped the 8th check (subj_03 after):
 
 <table>
 <tr><th>verdict panel (subj_02, after)</th><th>cap reached (subj_03, after)</th></tr>
-<tr><td><img src="results/vendor-sightengine-20261223/shots/subj_02__after__verdict.png" width="380"></td><td><img src="results/vendor-sightengine-20261223/shots/subj_03__after__capped.png" width="380"></td></tr>
+<tr><td><img src="results/vendor-sightengine-20261222-postfix/shots/subj_02__after__verdict.png" width="380"></td><td><img src="results/vendor-sightengine-20261222-postfix/shots/subj_03__after__capped.png" width="380"></td></tr>
 </table>
 
 Reproduce against your own model (needs your own `SIGHTENGINE_API_USER` /

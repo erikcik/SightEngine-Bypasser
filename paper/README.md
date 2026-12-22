@@ -7,11 +7,11 @@ Run `tectonic main.tex` from this directory. The build reads the checked-in
 tables, [preset settings](../configs/) and [archived figures](../results/).
 It requires no detector inference or vendor access.
 
-## Measurements from 23 December 2026
+## Post-fix measurements from 22 December 2026
 
 The [revision map](REMEASURE.md) records the changes after the FFT correction
-in `0a9f83f`. Of 20 DiffusionDB originals, [SDXL](../results/open-organika-sdxl-detector-20261223/)
-flagged 11 and [UniversalFakeDetect](../results/open-universalfakedetect-20261223/)
+in `0a9f83f`. Of 20 DiffusionDB originals, [SDXL](../results/open-organika-sdxl-detector-20261222-postfix/)
+flagged 11 and [UniversalFakeDetect](../results/open-universalfakedetect-20261222-postfix/)
 flagged nine at 0.5. Each detector keeps its own denominator. The standard JPEG
 preset reversed 7/11 SDXL flags and 4/9 UFD flags. Gaussian noise had the
 largest isolated effect for SDXL, and camera simulation with JPEG did for UFD.
@@ -19,12 +19,12 @@ FFT alone reversed 1/11 and 0/9 respectively.
 
 | Result | Evidence |
 | --- | --- |
-| Preset matrix | [Twelve runs](../results/_summary_table_20261223.json) with per-image scores in each run's `results.json` |
-| Stage ablation | [Both detectors, final PNG](../results/open-organika-sdxl-detector-20261223/mechanism.json) |
-| Standard sweep quality | [LPIPS and SSIM by subject and subset](../results/quality-20261223/quality.json) |
-| Unmodified photo controls | [SDXL, 2/3](../results/open-organika-sdxl-detector-20261223/controls_fp.json) and [UFD, 0/3](../results/open-universalfakedetect-20261223/controls_fp.json) false positives |
-| Frozen-backbone recovery | [Recall, accuracy and photo false-positive rates](../results/open-organika-sdxl-detector-20261223/harden_results.json) |
-| SightEngine | [Three complete pairs, one gated check](../results/vendor-sightengine-20261223/results.json) and [two screenshots](../results/vendor-sightengine-20261223/shots/) |
+| Preset matrix | [Twelve runs](../results/_summary_table_20261222-postfix.json) with per-image scores in each run's `results.json` |
+| Stage ablation | [Both detectors, final PNG](../results/open-organika-sdxl-detector-20261222-postfix/mechanism.json) |
+| Standard sweep quality | [LPIPS and SSIM by subject and subset](../results/quality-20261222-postfix/quality.json) |
+| Unmodified photo controls | [SDXL, 2/3](../results/open-organika-sdxl-detector-20261222-postfix/controls_fp.json) and [UFD, 0/3](../results/open-universalfakedetect-20261222-postfix/controls_fp.json) false positives |
+| Frozen-backbone recovery | [Recall, accuracy and photo false-positive rates](../results/open-organika-sdxl-detector-20261222-postfix/harden_results.json) |
+| SightEngine | [Three complete pairs, one gated check](../results/vendor-sightengine-20261222-postfix/results.json) and [two screenshots](../results/vendor-sightengine-20261222-postfix/shots/) |
 
 Figure 2 and the paired tables use the original flags. The archived
 `fragility.png` plots in Figure 3 average scores across all 20 inputs.
@@ -43,8 +43,8 @@ subject matter.
 The public demo retained all three paired verdicts. The eighth submission
 hit the anonymous limit. The paired means exclude the incomplete fourth
 subject. The PNG-to-JPEG change and fabricated camera EXIF confound the
-comparison. There were no controls or noise sweep. The [22 December
-snapshot](../results/vendor-sightengine-20261222/) is historical.
+comparison. There were no controls or noise sweep. The [pre-fix 22 December
+snapshot](../results/vendor-sightengine-20261222-prefix/) is historical.
 
 ## Rebuilding and checking the data
 
