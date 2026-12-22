@@ -23,6 +23,8 @@ sightengine*.key
 
 # Benchmark artifacts: keep results.json / plots / cards, not bulky processed images
 results/**/processed/
+# ...except the four post-fix JPEGs submitted to the vendor demo (the after-images of record, ~210 KB)
+!results/vendor-sightengine-20261222-postfix/processed/
 *.sebp.json
 
 # Model/cache

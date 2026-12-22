@@ -25,9 +25,17 @@ OUT = REPO / "data" / "controls"
 # key -> (skimage.data attribute, human description/provenance)
 ITEMS = {
     "astronaut": ("astronaut", "NASA photograph of astronaut Eileen Collins (public domain)"),
-    "coffee": ("coffee", "photograph of a cup of coffee (scikit-image sample, CC0-like)"),
-    "chelsea": ("chelsea", "photograph of a cat (scikit-image sample, CC-BY by the author)"),
+    "coffee": ("coffee", "photograph of a cup of coffee (scikit-image sample; CC0 by the photographer, Rachel Michetti)"),
+    "chelsea": ("chelsea", "photograph of a cat (scikit-image sample; CC0 by the photographer, Stefan van der Walt)"),
 }
+
+
+def _rel(p: Path) -> str:
+    """Repo-relative path when ``p`` is inside the repo, so no machine path is recorded."""
+    try:
+        return str(Path(p).resolve().relative_to(REPO))
+    except ValueError:
+        return str(p)
 
 
 def make_controls(out_dir: Path = OUT) -> dict:
@@ -43,7 +51,7 @@ def make_controls(out_dir: Path = OUT) -> dict:
         im.save(p)
         prov[f"control_real_{key}"] = {
             "source": "scikit-image.data", "item": fn, "size": list(im.size),
-            "label": "real", "provenance": desc, "path": str(p),
+            "label": "real", "provenance": desc, "path": _rel(p),
         }
     (out_dir / "controls_provenance.json").write_text(json.dumps(prov, indent=2))
     return prov
