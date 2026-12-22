@@ -1,5 +1,9 @@
 # AI-image detector robustness benchmark
 
+[![SightEngine public demo showing the submitted image, the Likely AI-generated verdict, and a 95% GenAI score](results/vendor-sightengine-20261222-postfix/shots/subj_02__after__verdict.png)](results/vendor-sightengine-20261222-postfix/shots/subj_02__after__verdict.png)
+
+*SightEngine public demo, December 22, 2026. The sample shown scored 95% both before and after processing. The verdict stayed “Likely AI-generated” in all three completed pairs. [Case note and demo limit screenshot](results/vendor-sightengine-20261222-postfix/README.md).*
+
 **In brief (2026-12-22, post-fix):**
 
 - After the FFT brightness fix (`0a9f83f`), the `standard` preset flips 7/11 of `Organika/sdxl-detector`'s baseline AI flags and 4/9 of UniversalFakeDetect's (before the fix: 11/11 and 1/9).
@@ -42,6 +46,15 @@ protocol, the per-cue ablation, the hardening retrain and its limits.
   detector **Gaussian noise is the strongest single cue** and FFT alone the
   weakest; on the CLIP-based detector camera/JPEG is the strongest instead), with
   dated measurements per detector.
+
+## Image showcase
+
+These AI-generated illustrations were created with OpenAI’s image generation
+tool for this README and were not used in the benchmark.
+
+| Volcanic observatory | Carpathian night train |
+| --- | --- |
+| [![Glass observatory on a snowy volcanic ridge at blue hour](docs/media/volcanic-observatory.jpg)](docs/media/volcanic-observatory.jpg) | [![Sleeper train crossing a stone viaduct in misty autumn mountains](docs/media/carpathian-night-train.jpg)](docs/media/carpathian-night-train.jpg) |
 
 ## How it works
 
