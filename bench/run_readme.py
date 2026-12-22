@@ -124,7 +124,8 @@ def main(argv=None) -> int:
     L.append(f"\nDataset revision: `{meta.get('revision','(see dataset card)')}`.\n")
     files = "`results.json`, `results.csv`, `fragility.png`, `controls_fp.json`"
     if not noise_off:
-        files += ", `processed/`, `cards/`, `contact_sheet.png`"
+        files += (", `processed/` (not committed - regenerate with the command below), "
+                  "`cards/`, `contact_sheet.png`")
     L.append(f"Files: {files}.\n")
     (rd / "README.md").write_text("\n".join(L))
     print("wrote", rd / "results.csv", "and README.md")

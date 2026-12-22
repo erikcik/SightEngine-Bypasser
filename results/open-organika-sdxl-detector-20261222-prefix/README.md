@@ -69,4 +69,4 @@ PYTHONPATH=<repo>:<scratch>/scripts \
 
 Dataset revision: `(see dataset card)`.
 
-Files: `results.json` (full per-sample scores + resolved config), `results.csv` (per-sample × sigma), `fragility.png`, `processed/` (per-setting outputs), `cards/` (before/after).
+Files: `results.json` (full per-sample scores + resolved config), `results.csv` (per-sample × sigma), `fragility.png`, `processed/` (per-setting outputs; not committed - regenerate with the command below on the pre-fix build `0a9f83f^`, with `eval/detectors/` standing in for `<scratch>/scripts`), `cards/` (before/after).

@@ -40,8 +40,8 @@ from 0.35 to 0.95 and processed-photo false positives rose from 0/20 to
 3/20. Cats vs Dogs supplied every photograph, so the head may have learned
 subject matter.
 
-The public demo retained all three paired verdicts. The eighth submission
-hit the anonymous limit. The paired means exclude the incomplete fourth
+The public demo retained all three paired verdicts. The anonymous limit
+refused the eighth submission; seven completed. The paired means exclude the incomplete fourth
 subject. The PNG-to-JPEG change and fabricated camera EXIF confound the
 comparison. There were no controls or noise sweep. The [pre-fix 22 December
 snapshot](../results/vendor-sightengine-20261222-prefix/) is historical.

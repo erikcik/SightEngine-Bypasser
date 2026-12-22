@@ -65,4 +65,4 @@ PYTHONPATH=. <venv>/bin/python -m bench.run_bench \
 
 Dataset revision: `(see dataset card)`.
 
-Files: `results.json`, `results.csv`, `fragility.png`, `controls_fp.json`, `processed/`, `cards/`, `contact_sheet.png`.
+Files: `results.json`, `results.csv`, `fragility.png`, `controls_fp.json`, `processed/` (not committed - regenerate with the command below), `cards/`, `contact_sheet.png`.

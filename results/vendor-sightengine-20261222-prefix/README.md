@@ -35,8 +35,11 @@ As a result:
 Subjects are the same pristine Stable-Diffusion images used in the open-detector
 runs (`poloclub/diffusiondb` part-000001, CC0-1.0), sha256-verified against the
 `results/open-*` manifests. Subset = `subj_00`–`subj_03`, ids kept. Processed
-"after" images are the `standard` preset at seed 1 (`processed/`), produced with
-the repo CLI; pixel-level deterministic.
+"after" images are the `standard` preset at seed 1 (`processed/`, not committed),
+produced with the repo CLI; pixel-level deterministic. To regenerate them, check
+out the pre-fix build `0a9f83f^` and run
+`python -m sebp data/subjects/subj_NN.png processed/subj_NN_standard.jpg --preset standard --seed 1`
+for each subject.
 
 ## What was read, and the field-mapping caveat
 

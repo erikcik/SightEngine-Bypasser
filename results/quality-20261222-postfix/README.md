@@ -3,7 +3,8 @@
 Now a **live result**: the FFT brightness fix (commit `0a9f83f`) changes the
 processed pixels, so the distance from the pristine input moves a lot. Computed from
 the already-written `processed/` images of the standard noise-on sweep
-(`results/open-organika-sdxl-detector-20261222-postfix/processed/`) vs the pristine subjects
+(`results/open-organika-sdxl-detector-20261222-postfix/processed/`, not committed -
+regenerate with the command in that run's README) vs the pristine subjects
 — no re-processing. SSIM: skimage, RGB, data_range 255. LPIPS: AlexNet backbone,
 inputs in [-1, 1]. Means over all 20 subjects and over each detector's
 baseline-flagged subset.

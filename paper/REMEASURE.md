@@ -136,7 +136,8 @@ for the current paper. These are separate snapshots.
 | 03 | 95% | Gated | — | — |
 | Complete pairs | 94.33% | 93.00% | −1.33 | 0/3 |
 
-The anonymous eight-check cap blocked the fourth processed image.
+The anonymous eight-check limit refused the eighth submission (the fourth
+processed image); the other seven completed.
 The paired mean excludes subject 03 on both sides. The prior build's
 four complete pairs (94.5% → 89.0%, 0/4 flipped) remain historical.
 No controls or σ sweep were available. The pristine PNGs became JPEGs
