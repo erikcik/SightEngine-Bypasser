@@ -25,6 +25,10 @@ stamps fall between 00:07 and 00:48, `0a9f83f` was committed at 01:28, and the
 post-fix re-measurement ran 01:39-01:49. The `-prefix` / `-postfix` suffix, not
 the date, tells the two sets apart.
 
+## Full-workflow browser case (24 December 2026)
+
+See `vendor-sightengine-20261224-imagefixer-full-workflow/` for the **actually executed full Qwen refinement → face-detailed → postprocess chain**. The six same-day original/output browser pairs (macro **95% → 82%**, mean **94.2% → 93.2%**, **0/6 main GenAI verdicts flipped**) are linked to the exact final JPEGs and unchanged screens in [ComfyUI-Image-Fixer's published evidence](https://github.com/erikcik/ComfyUI-Image-Fixer/tree/main/evidence/full-workflow-sightengine-20261224). GPU host was RunPod after Colab refused assignment, not a completed Colab test. This distinct test does not replace the older postprocess-only N=6 study.
+
 ## Runs committed (post-fix, `-20261222-postfix`)
 
 - `open-organika-sdxl-detector-20261222-postfix/` — primary open detector (SDXL), standard
